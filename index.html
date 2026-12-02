@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget Malin · Combien tu peux dépenser aujourd'hui ?</title>
+<meta name="description" content="Un tableau de budget en français pour Excel et Google Sheets. Il te dit combien tu peux dépenser par jour jusqu'à ta prochaine paie.">
+<meta property="og:title" content="Combien tu peux dépenser aujourd'hui ?">
+<meta property="og:description" content="Mon Budget Malin : le tableau de budget qui fait le calcul jusqu'à ta paie. Excel & Google Sheets, en français.">
+<meta property="og:image" content="couverture.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230F766E'/><text x='16' y='23' font-family='Georgia' font-size='20' fill='white' text-anchor='middle'>€</text></svg>">
+<style>
+  :root{--bg:#F4F1EA;--paper:#FFFFFF;--ink:#1F2328;--muted:#5B6470;--line:#DAD5CA;--acc:#0F766E;--acc-l:#E6F4F1;--red:#B42318;--serif:Georgia,'Times New Roman',serif;--sans:Arial,Helvetica,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans)}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-family:var(--serif);font-size:22px;text-decoration:none}
+  .logo i{color:var(--acc)}
+  .btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;padding:15px 24px;border-radius:4px;transition:background .15s,transform .15s}
+  .btn:hover{background:#0B5D57}
+  .btn:active{transform:translateY(1px)}
+  .btn.small{padding:10px 16px;font-size:15px}
+  .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center;padding:56px 0 80px}
+  .kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:700}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,66px);line-height:1.02;margin:18px 0 22px;letter-spacing:-.01em}
+  h1 em{color:var(--acc)}
+  .lead{font-size:19px;color:var(--muted);max-width:30em}
+  .cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:30px}
+  .cta small{color:var(--muted);font-size:14px}
+  /* the sheet replica */
+  .sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 30px 60px -32px rgba(40,30,10,.4)}
+  .bar{height:30px;background:#EDEAE3;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:var(--muted)}
+  .bar b{width:9px;height:9px;border-radius:50%;background:#D1CCC0}
+  .bar span{margin-left:10px}
+  .sin{padding:22px 22px 18px}
+  .sin h3{font-size:22px}
+  .sin p{font-size:12px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .card{background:var(--acc-l);padding:12px 14px}
+  .card .l{font-size:11.5px;color:var(--muted)}
+  .card .v{font-size:28px;font-weight:700;color:var(--acc);line-height:1.25;margin:4px 0}
+  .card .v.k{color:var(--ink);font-size:22px}
+  .card .n{font-size:11.5px;font-weight:700}
+  .tabs{display:flex;border-top:1px solid #E5E7EB;font-size:11px;color:var(--muted);overflow:hidden;white-space:nowrap}
+  .tabs div{padding:7px 11px;border-right:1px solid #E5E7EB}
+  .tabs .on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 #F59E0B}
+  section{padding:80px 0;border-top:1px solid var(--line)}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.2vw,44px);line-height:1.1;max-width:18em}
+  .sub{color:var(--muted);margin-top:12px;max-width:34em}
+  /* calculator */
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:40px;align-items:start}
+  .field{display:block;margin-bottom:20px}
+  .field span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+  .field input{width:100%;font:inherit;font-size:22px;padding:12px 14px;border:1px solid var(--line);background:var(--paper);border-radius:4px}
+  .field input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:var(--acc)}
+  .result{background:var(--paper);border:1px solid var(--line);padding:26px}
+  .result .l{color:var(--muted);font-size:14px}
+  .result .big{font-family:var(--serif);font-size:clamp(44px,7vw,64px);color:var(--acc);line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
+  .result .n{font-weight:700}
+  .result .hint{color:var(--muted);font-size:14px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  /* contents */
+  .list{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:40px;counter-reset:n}
+  .item{padding:22px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:44px 1fr}
+  .item::before{counter-increment:n;content:counter(n,decimal-leading-zero);font-family:var(--serif);color:var(--acc);font-size:20px}
+  .item h4{font-size:17px}
+  .item p{color:var(--muted);font-size:15px;margin-top:4px}
+  .kebab{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:var(--paper);border:1px solid var(--line)}
+  th{background:var(--acc);color:#fff;text-align:left;padding:8px 12px;font-size:12px}
+  td{padding:8px 12px;border-bottom:1px solid #EEE}
+  td.r{text-align:right;font-variant-numeric:tabular-nums}
+  td.cut{color:var(--red);font-weight:700}
+  tfoot td{font-weight:700;border-bottom:0}
+  tfoot tr:last-child td{color:var(--acc);font-size:16px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px}
+  .steps h4{font-family:var(--serif);font-weight:400;font-size:24px;margin-bottom:8px}
+  .steps p{color:var(--muted);font-size:15px}
+  details{border-bottom:1px solid var(--line);padding:18px 0}
+  summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+  summary::after{content:"+";color:var(--acc);font-size:22px;line-height:1}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin-top:10px;max-width:40em}
+  .final{text-align:center}
+  .final h2{margin:0 auto}
+  .final .cta{justify-content:center}
+  footer{padding:36px 0 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  @media (max-width:820px){
+    .hero,.calc,.kebab{grid-template-columns:1fr;gap:36px}
+    .hero{padding:24px 0 56px}
+    .list,.steps{grid-template-columns:1fr}
+    section{padding:56px 0}
+    .card .v{font-size:22px}
+    table{font-size:13px}
+    th:nth-child(2),td:nth-child(2){display:none}
+    th,td{padding:8px}
+  }
+  .hero>*,.calc>*,.kebab>*,.cards>*{min-width:0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">Budget <i>Malin</i></a>
+    <a class="btn small" href="https://payhip.com/b/OaKQ4">Acheter · 9,90 €</a>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="kicker">Tableau Excel &amp; Google Sheets · en français</span>
+      <h1>Combien tu peux dépenser <em>aujourd'hui</em>&nbsp;?</h1>
+      <p class="lead">La plupart des budgets te donnent un total pour le mois. Celui-ci te dit combien tu peux dépenser par jour jusqu'à ta prochaine paie. Tu notes tes dépenses, il fait le reste.</p>
+      <div class="cta">
+        <a class="btn" href="https://payhip.com/b/OaKQ4">Je le veux · 9,90 €</a>
+        <small>Paiement unique · téléchargement immédiat</small>
+      </div>
+    </div>
+    <div class="sheet" aria-label="Aperçu de l'onglet Ma situation">
+      <div class="bar"><b></b><b></b><b></b><span>Mon-Budget-Malin.xlsx</span></div>
+      <div class="sin">
+        <h3>Ma situation</h3>
+        <p>Tout ce qu'il faut savoir, en un coup d'œil. Rien à remplir ici.</p>
+        <div class="cards">
+          <div class="card"><div class="l">Tu peux encore dépenser, PAR JOUR :</div><div class="v">221,85 €</div><div class="n">pendant 3 jours, jusqu'à ta paie</div></div>
+          <div class="card"><div class="l">Ton score argent</div><div class="v">77 / 100</div><div class="n">Niveau : Malin</div></div>
+          <div class="card"><div class="l">Reste du mois</div><div class="v k">665,56 €</div><div class="n">Mois affiché : Janvier</div></div>
+          <div class="card"><div class="l">Tes abonnements te coûtent, par an :</div><div class="v k">917,40 €</div><div class="n">soit 102 kebabs</div></div>
+        </div>
+      </div>
+      <div class="tabs"><div class="on">Ma situation</div><div>Tableau de bord</div><div>Dépenses</div><div>Abonnements</div><div>Objectifs</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="essaie">
+  <div class="wrap">
+    <span class="kicker">Essaie, c'est gratuit</span>
+    <h2>Fais le calcul avec ton vrai compte en banque.</h2>
+    <p class="sub">C'est exactement ce que fait l'onglet « Ma situation », en version mini. Le tableau, lui, le fait tout seul chaque jour, avec tes vraies dépenses.</p>
+    <div class="calc">
+      <form id="calc" onsubmit="return false">
+        <label class="field"><span>Il te reste sur ton compte (en €)</span><input id="reste" type="number" inputmode="decimal" min="0" step="0.01" value="320"></label>
+        <label class="field"><span>Ta paie tombe le (jour du mois)</span><input id="paie" type="number" inputmode="numeric" min="1" max="31" value="5"></label>
+      </form>
+      <div class="result" aria-live="polite">
+        <div class="l">Tu peux dépenser</div>
+        <div class="big" id="parjour">—</div>
+        <div class="n" id="jours">par jour</div>
+        <p class="hint">Le tableau va plus loin : il enlève d'abord ce qui est prévu (loyer, factures, épargne) et te prévient catégorie par catégorie quand tu dépasses.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Ce qu'il y a dedans</span>
+    <h2>Neuf onglets, et aucun ne te demande d'être bon en maths.</h2>
+    <div class="list">
+      <div class="item"><div><h4>Ma situation</h4><p>Ce que tu peux dépenser par jour, ton score argent sur 100 (de « Mode survie » à « Boss du budget »), le reste du mois.</p></div></div>
+      <div class="item"><div><h4>Tableau de bord</h4><p>Tu choisis le mois, tu vois budget et dépenses par catégorie. Ce qui dépasse passe en rouge. Graphique et règle 50/30/20.</p></div></div>
+      <div class="item"><div><h4>Dépenses</h4><p>Une ligne par achat : la date, la catégorie dans une liste, le montant. C'est tout.</p></div></div>
+      <div class="item"><div><h4>Abonnements</h4><p>Leur vrai prix à l'année, en euros et en kebabs, et ce que tu gagnes à couper ceux qui ne servent à rien.</p></div></div>
+      <div class="item"><div><h4>Objectifs</h4><p>Permis, voyage, coussin de sécurité : il te dit combien mettre de côté chaque mois pour y arriver à temps.</p></div></div>
+      <div class="item"><div><h4>Dettes</h4><p>Méthode boule de neige : il te dit quelle dette rembourser en premier pour t'en sortir plus vite.</p></div></div>
+      <div class="item"><div><h4>Défi 52 semaines</h4><p>1 € la première semaine, 2 € la deuxième… Tu coches, et à la fin de l'année tu as 1 378 € de côté.</p></div></div>
+      <div class="item"><div><h4>Mode d'emploi</h4><p>Cinq lignes pour démarrer, et des exemples déjà remplis pour voir comment ça marche avant de mettre tes chiffres.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap kebab">
+    <div>
+      <span class="kicker">L'onglet qui fait mal</span>
+      <h2>Tes abonnements, en kebabs.</h2>
+      <p class="sub">Dix euros par mois, ça ne fait pas peur. Cent vingt euros par an, un peu plus. L'onglet Abonnements fait le total à l'année et te montre ce que tu récupères si tu coupes ceux que tu n'utilises plus. Le prix du kebab se change dans les paramètres.</p>
+    </div>
+    <table aria-label="Exemple de l'onglet Abonnements">
+      <thead><tr><th>Abonnement</th><th>/ mois</th><th>/ an</th><th>Je garde ?</th></tr></thead>
+      <tbody>
+        <tr><td>Forfait mobile</td><td class="r">15,99 €</td><td class="r">191,88 €</td><td>Oui</td></tr>
+        <tr><td>Streaming vidéo</td><td class="r">13,49 €</td><td class="r">161,88 €</td><td>Oui</td></tr>
+        <tr><td>Musique</td><td class="r">11,99 €</td><td class="r">143,88 €</td><td>Oui</td></tr>
+        <tr><td>Salle de sport</td><td class="r">29,99 €</td><td class="r">359,88 €</td><td class="cut">À couper</td></tr>
+        <tr><td>Appli de jeu</td><td class="r">4,99 €</td><td class="r">59,88 €</td><td class="cut">À couper</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td>Total par an</td><td></td><td class="r">917,40 €</td><td>102 kebabs</td></tr>
+        <tr><td>Si tu coupes</td><td></td><td class="r">+ 419,76 €</td><td></td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Comment ça se passe</span>
+    <h2>Deux minutes pour l'installer, trente secondes par jour.</h2>
+    <div class="steps">
+      <div><h4>1. Tu paies</h4><p>9,90 €, une seule fois, par carte ou PayPal. Pas d'abonnement.</p></div>
+      <div><h4>2. Tu télécharges</h4><p>Le lien arrive tout de suite sur la page et par email. Tu l'ouvres dans Excel, ou tu l'importes dans Google Sheets pour l'avoir sur ton téléphone.</p></div>
+      <div><h4>3. Tu remplis</h4><p>Tes revenus et tes budgets une fois, puis tes dépenses au fil de l'eau. Le reste se calcule.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="kicker">Questions</span>
+    <h2>Avant d'acheter.</h2>
+    <div style="margin-top:28px;max-width:760px">
+      <details><summary>Je n'ai pas Excel, ça marche quand même ?</summary><p>Oui. Google Sheets est gratuit : tu ouvres sheets.google.com, Fichier → Importer, et tu choisis le fichier. Ça marche aussi avec LibreOffice.</p></details>
+      <details><summary>Je peux l'utiliser sur mon téléphone ?</summary><p>Oui, avec l'appli Google Sheets une fois le fichier importé. Sur ordinateur c'est plus confortable pour la première configuration.</p></details>
+      <details><summary>Il faut payer tous les mois ?</summary><p>Non. Tu paies 9,90 € une fois et le fichier est à toi, pour tous les mois et toutes les années que tu veux.</p></details>
+      <details><summary>Et si je suis nul en maths ?</summary><p>Tu n'as rien à calculer. Tu écris des montants dans les cases jaunes, les formules font tout le reste.</p></details>
+      <details><summary>Mes données partent quelque part ?</summary><p>Non. C'est un fichier, il reste sur ton ordinateur ou dans ton Google Drive. Personne d'autre ne voit tes chiffres.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Arrête de regarder ton compte en serrant les dents.</h2>
+    <div class="cta"><a class="btn" href="https://payhip.com/b/OaKQ4">Télécharger Mon Budget Malin · 9,90 €</a></div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>Budget Malin · Paiement et livraison du fichier assurés par Payhip. Les chiffres de l'aperçu sont des exemples.</footer>
+</div>
+
+<script>
+  const fmt = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const reste = document.getElementById('reste'), paie = document.getElementById('paie');
+  function calc() {
+    const r = Math.max(0, parseFloat(reste.value) || 0);
+    const d = Math.min(31, Math.max(1, parseInt(paie.value, 10) || 1));
+    const now = new Date(); now.setHours(0, 0, 0, 0);
+    let next = new Date(now.getFullYear(), now.getMonth(), d);
+    if (next <= now) next = new Date(now.getFullYear(), now.getMonth() + 1, d);
+    const days = Math.max(1, Math.round((next - now) / 86400000));
+    document.getElementById('parjour').textContent = fmt(r / days);
+    document.getElementById('jours').textContent = 'par jour, pendant ' + days + (days > 1 ? ' jours' : ' jour') + ', jusqu\'à ta paie du ' + next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  }
+  reste.addEventListener('input', calc); paie.addEventListener('input', calc); calc();
+</script>
+</body>
+</html>
