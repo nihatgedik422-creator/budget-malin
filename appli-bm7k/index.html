@@ -91,6 +91,10 @@
   .tip .h{display:block;font-weight:700;margin-bottom:4px}
   .tip ol{margin:6px 0 0 18px}
   .tip .close{position:absolute;right:8px;top:6px;font-size:18px;color:var(--muted);padding:4px 8px}
+  .big-in{width:100%;font-family:var(--serif);font-size:40px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:#fff}
+  .big-in:focus{outline:none;border-color:var(--acc)}
+  .suf{display:block;color:var(--muted);margin-top:6px;font-size:15px}
+  .chip.big{font-size:22px;padding:14px 22px;min-width:64px}
 </style>
 </head>
 <body>
@@ -226,23 +230,77 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+// ---------- guided setup: one question per screen, the answers fill the app ----------
+const WZ = { i: 0, d: { income: '', payday: '', rent: '', bills: {}, transport: '', people: '', shop: '', subs: '', goalName: '', goalAmt: '' } };
+const BILLS = [['elec', 'Électricité / gaz'], ['box', 'Internet (box)'], ['tel', 'Forfait téléphone'], ['assu', 'Assurance(s)'], ['credit', 'Crédit / autre']];
+const N0 = (v) => { const n = parseFloat(String(v || '').replace(',', '.').replace(/\s/g, '')); return n > 0 ? n : 0; };
+function money(id, val, ph) { return `<input id="${id}" class="big-in" type="text" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${esc(val)}">`; }
+const STEPS = [
+  { key: 'hello', title: 'Salut 👋', text: "Je vais te poser quelques questions rapides (1 minute). Avec tes réponses, l'appli prépare ton budget toute seule.", body: () => '', next: "C'est parti" },
+  { key: 'income', title: 'Combien tu touches par mois ?', text: 'Salaire + aides (APL, prime d\'activité…), après impôts.', body: () => money('v', WZ.d.income, 'ex : 1600') + '<span class="suf">€ / mois</span>', req: () => N0($('v').value) > 0 || 'Tape ce que tu touches par mois', save: () => { WZ.d.income = $('v').value; } },
+  { key: 'payday', title: 'Ta paie tombe le combien ?', text: 'Le jour du mois où ton argent arrive.', body: () => `<input id="v" class="big-in" type="text" inputmode="numeric" placeholder="ex : 5" value="${esc(WZ.d.payday)}"><span class="suf">du mois</span>`, req: () => { const n = parseInt($('v').value, 10); return (n >= 1 && n <= 31) || 'Un jour entre 1 et 31'; }, save: () => { WZ.d.payday = $('v').value; } },
+  { key: 'rent', title: 'Ton loyer, chaque mois ?', text: 'Loyer + charges. Si tu n\'en as pas (chez tes parents…), mets 0.', body: () => money('v', WZ.d.rent, 'ex : 650') + '<span class="suf">€ / mois</span>', save: () => { WZ.d.rent = $('v').value; } },
+  { key: 'bills', title: 'Tes factures fixes', text: 'Remplis seulement ce que tu paies. Laisse vide sinon.', body: () => BILLS.map(([k, l]) => `<div class="field"><label>${l}</label><input data-bill="${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="€ / mois" value="${esc(WZ.d.bills[k] || '')}"></div>`).join(''), save: () => { document.querySelectorAll('[data-bill]').forEach((i) => { WZ.d.bills[i.dataset.bill] = i.value; }); } },
+  { key: 'subs', title: 'Tes abonnements', text: 'Netflix, Spotify, salle de sport, jeux… Le total par mois, à peu près.', body: () => money('v', WZ.d.subs, 'ex : 35') + '<span class="suf">€ / mois</span>', save: () => { WZ.d.subs = $('v').value; } },
+  { key: 'transport', title: 'Transport, par mois ?', text: 'Pass bus/métro, essence, péage…', body: () => money('v', WZ.d.transport, 'ex : 86') + '<span class="suf">€ / mois</span>', save: () => { WZ.d.transport = $('v').value; } },
+  { key: 'people', title: 'Vous êtes combien à la maison ?', text: 'Pour calculer tes courses.', body: () => `<div class="chips">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="chip big ${+WZ.d.people === n ? 'on' : ''}" data-ppl="${n}">${n}${n === 6 ? '+' : ''}</button>`).join('')}</div>`, req: () => +WZ.d.people > 0 || 'Choisis le nombre de personnes', bind: () => { document.querySelectorAll('[data-ppl]').forEach((b) => { b.onclick = () => { WZ.d.people = b.dataset.ppl; document.querySelectorAll('[data-ppl]').forEach((x) => x.classList.toggle('on', x === b)); }; }); } },
+  { key: 'shop', title: 'Tes courses, par semaine ?', text: 'Ce que tu dépenses (ou veux dépenser) au supermarché chaque semaine.', body: () => money('v', WZ.d.shop, 'ex : 60') + '<span class="suf">€ / semaine</span>', save: () => { WZ.d.shop = $('v').value; } },
+  { key: 'goal', title: 'Tu mets de côté pour quoi ?', text: 'Un objectif motive. Laisse vide si tu n\'en as pas.', body: () => `<div class="field"><label>Mon objectif</label><input id="gn" placeholder="ex : Permis, voyage, coussin de sécurité" value="${esc(WZ.d.goalName)}"></div><div class="field"><label>Combien il me faut</label><input id="ga" type="text" inputmode="decimal" autocomplete="off" placeholder="ex : 1500" value="${esc(WZ.d.goalAmt)}"></div>`, save: () => { WZ.d.goalName = $('gn').value.trim(); WZ.d.goalAmt = $('ga').value; } },
+  { key: 'recap', title: 'Voilà ton budget ✅', text: '', body: () => recapHtml(), next: 'Voir mon appli' },
+];
+function planFromWizard() {
+  const d = WZ.d, inc = N0(d.income), rent = N0(d.rent), subs = N0(d.subs), transport = N0(d.transport);
+  const billsTot = BILLS.reduce((a, [k]) => a + N0(d.bills[k]), 0), shopW = N0(d.shop), courses = Math.round(shopW * 4.33);
+  const must = rent + billsTot + subs + transport + courses, free = inc - must;
+  const save = Math.max(0, Math.round(Math.min(inc * 0.1, free * 0.3)));
+  const fun = Math.max(0, free - save);
+  return { inc, rent, billsTot, subs, transport, courses, must, free, save, sorties: Math.round(fun * 0.5), shopping: Math.round(fun * 0.3), loisirs: Math.round(fun * 0.2), shopW };
+}
+function recapHtml() {
+  const p = planFromWizard();
+  const line = (l, v, c = '') => `<div class="cat"><b>${l}</b><div class="r" style="${c}">${eur0(v)}</div></div>`;
+  return `<div class="card">${line('Tu touches', p.inc, 'color:var(--acc);font-weight:700')}
+    ${line('Loyer', p.rent)}${line('Factures fixes', p.billsTot)}${line('Abonnements', p.subs)}${line('Transport', p.transport)}${line('Courses (≈ ' + eur0(p.shopW) + ' / sem.)', p.courses)}
+    ${line('Reste pour vivre', p.free, 'font-weight:700;' + (p.free < 0 ? 'color:var(--red)' : 'color:var(--acc)'))}</div>
+    ${p.free < 0 ? `<div class="alert">Tes dépenses obligatoires dépassent tes revenus de ${eur0(-p.free)}. L'appli va t'aider à voir où couper (abonnements, courses…).</div>`
+      : `<div class="alert ok">On a réparti tes ${eur0(p.free)} restants : <b>${eur0(p.save)}</b> d'épargne, <b>${eur0(p.sorties)}</b> sorties, <b>${eur0(p.shopping)}</b> shopping, <b>${eur0(p.loisirs)}</b> loisirs. Tu pourras tout changer dans Réglages.</div>`}`;
+}
+function applyWizard() {
+  const d = WZ.d, p = planFromWizard();
+  S.income = p.inc; S.payday = Math.min(28, parseInt(d.payday, 10) || 1);
+  const B = { Logement: p.rent, Courses: p.courses, Transport: p.transport, Factures: p.billsTot + p.subs, 'Sorties & restos': p.sorties, Shopping: p.shopping, Loisirs: p.loisirs, 'Épargne': p.save };
+  S.cats.forEach((c) => { if (c.name in B) c.budget = Math.round(B[c.name] * 100) / 100; });
+  S.fixed = [];
+  if (p.rent) S.fixed.push({ name: 'Loyer', amount: p.rent, cat: 'Logement' });
+  BILLS.forEach(([k, l]) => { const v = N0(d.bills[k]); if (v) S.fixed.push({ name: l, amount: v, cat: 'Factures' }); });
+  if (p.subs) S.fixed.push({ name: 'Abonnements', amount: p.subs, cat: 'Factures' });
+  if (p.transport) S.fixed.push({ name: 'Transport', amount: p.transport, cat: 'Transport' });
+  S.shop.people = Math.max(1, parseInt(d.people, 10) || 1);
+  if (p.shopW) S.shop.budget = p.shopW;
+  if (d.goalName && N0(d.goalAmt)) S.goal = { name: d.goalName, target: N0(d.goalAmt), start: 0, from: Date.now() };
+  S.setup = true; S.since = Date.now(); save();
+}
 function setupView() {
-  return `<h1 style="margin-top:12px">Bienvenue 👋</h1>
-  <p class="muted" style="margin:8px 0 18px">Deux questions et c'est parti. Tu pourras tout changer plus tard dans Réglages.</p>
-  <div class="card">
-    <div class="field"><label for="inc">Combien tu touches par mois ? (salaire, aides…)</label><input id="inc" type="text" inputmode="decimal" autocomplete="off" placeholder="ex : 1600" value=""></div>
-    <div class="field"><label for="pay">Ta paie tombe le combien du mois ?</label><input id="pay" type="number" inputmode="numeric" min="1" max="28" placeholder="ex : 5" value=""></div>
-    <p class="muted" style="margin-bottom:14px">On a préparé des budgets par catégorie (loyer, courses, sorties…). Ajuste-les ensuite dans Réglages.</p>
-    <button class="btn" id="go">C'est parti</button>
-  </div>`;
+  const st = STEPS[WZ.i], pct = Math.round(WZ.i / (STEPS.length - 1) * 100);
+  return `<div class="bar" style="height:6px;margin:8px 0 20px"><i style="width:${pct}%"></i></div>
+    <h1>${st.title}</h1><p class="muted" style="margin:8px 0 18px;font-size:16px">${st.text}</p>
+    <div class="wz-body">${st.body()}</div>
+    <button class="btn" id="wnext" style="margin-top:18px">${st.next || 'Suivant →'}</button>
+    ${WZ.i > 0 ? '<button class="btn ghost" id="wback" style="margin-top:8px">← Retour</button>' : ''}
+    ${!st.req && WZ.i > 0 && st.key !== 'recap' ? '<p class="muted" style="text-align:center;margin-top:10px">Pas concerné ? Laisse vide et appuie sur Suivant.</p>' : ''}`;
 }
 function bindSetup() {
-  $('go').onclick = () => {
-    const inc = parseFloat(String($('inc').value).replace(',', '.')), pay = parseInt($('pay').value, 10);
-    if (!(inc > 0)) { $('inc').focus(); return toast('Indique ce que tu touches par mois'); }
-    if (!(pay >= 1 && pay <= 31)) { $('pay').focus(); return toast('Indique le jour de ta paie (1 à 31)'); }
-    S.income = inc; S.payday = Math.min(28, pay); S.setup = true; save(); render(); startTour();
+  const st = STEPS[WZ.i];
+  st.bind && st.bind();
+  const first = document.querySelector('.wz-body input'); if (first && WZ.i > 0) setTimeout(() => first.focus(), 50);
+  document.querySelectorAll('.wz-body input').forEach((i) => { i.onkeydown = (e) => { if (e.key === 'Enter') $('wnext').click(); }; });
+  $('wnext').onclick = () => {
+    if (st.req) { const ok = st.req(); if (ok !== true) return toast(ok); }
+    st.save && st.save();
+    if (st.key === 'recap') { applyWizard(); tab = 'home'; render(); startTour(); return; }
+    WZ.i++; render();
   };
+  if ($('wback')) $('wback').onclick = () => { st.save && st.save(); WZ.i--; render(); };
 }
 
 function homeView() {
