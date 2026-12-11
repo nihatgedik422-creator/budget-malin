@@ -80,6 +80,17 @@
   .tag{display:inline-block;background:var(--yel);font-weight:700;border-radius:6px;padding:2px 8px;font-size:13px}
   .step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
   .step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center}
+  .tour-mask{position:fixed;inset:0;z-index:40}
+  .tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(15,20,25,.72);transition:all .25s ease;pointer-events:none;z-index:41;outline:3px solid var(--yel)}
+  .tour-bub{position:fixed;left:14px;right:14px;max-width:492px;margin:0 auto;background:#fff;border-radius:18px;padding:16px 16px 14px;z-index:42;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+  .tour-bub .s{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .tour-bub p{font-size:17px;line-height:1.4;margin:6px 0 12px}
+  .tour-bub .row{align-items:center}
+  .tour-arrow{font-size:28px;text-align:center;line-height:1;margin:-4px 0 4px}
+  .tip{background:#FFF8E1;border:1px solid #F3E2A8;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px;line-height:1.4;position:relative}
+  .tip .h{display:block;font-weight:700;margin-bottom:4px}
+  .tip ol{margin:6px 0 0 18px}
+  .tip .close{position:absolute;right:8px;top:6px;font-size:18px;color:var(--muted);padding:4px 8px}
 </style>
 </head>
 <body>
@@ -176,8 +187,8 @@ function render() {
   $('nav').classList.remove('hidden');
   $('fab').classList.toggle('hidden', !(tab === 'home' || tab === 'spend'));
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  app.innerHTML = ({ home: homeView, spend: spendView, shop: shopView, subs: subsView, settings: settingsView })[tab]();
-  bind[tab] && bind[tab]();
+  app.innerHTML = tipHtml(tab) + ({ home: homeView, spend: spendView, shop: shopView, subs: subsView, settings: settingsView })[tab]();
+  bind[tab] && bind[tab](); bindTips();
   window.scrollTo(0, 0);
 }
 
@@ -196,7 +207,7 @@ function bindSetup() {
     const inc = parseFloat(String($('inc').value).replace(',', '.')), pay = parseInt($('pay').value, 10);
     if (!(inc > 0)) { $('inc').focus(); return toast('Indique ce que tu touches par mois'); }
     if (!(pay >= 1 && pay <= 31)) { $('pay').focus(); return toast('Indique le jour de ta paie (1 à 31)'); }
-    S.income = inc; S.payday = Math.min(28, pay); S.setup = true; save(); render(); maybeInstallHelp();
+    S.income = inc; S.payday = Math.min(28, pay); S.setup = true; save(); render(); startTour();
   };
 }
 
@@ -222,7 +233,7 @@ function homeView() {
     <div class="card stat"><div class="l">Score argent</div><div class="v">${sc.s}/100</div><div class="muted" style="font-size:13px">${sc.lvl}</div></div>
   </div>
   <h2>Mes catégories</h2>
-  <div class="card">${cats}</div>
+  <div class="card cat-card">${cats}</div>
   <p class="muted" style="margin:14px 4px">Touche <b>+</b> à chaque dépense. Ça prend 3 secondes.</p>`;
 }
 const bind = {};
@@ -339,7 +350,7 @@ function settingsView() {
   <div class="card"><p class="muted" style="margin-bottom:10px">Tes données restent sur ce téléphone. Fais une sauvegarde si tu changes de téléphone.</p>
     <div class="row"><button class="btn small" id="exp">Sauvegarder</button><label class="btn small ghost" style="text-align:center">Restaurer<input id="imp" type="file" accept="application/json" class="hidden"></label></div></div>
   <h2>Aide</h2>
-  <div class="card"><button class="btn ghost" id="help">Installer l'appli sur mon téléphone</button></div>
+  <div class="card"><button class="btn" id="replay" style="margin-bottom:8px">Revoir le tuto</button><button class="btn ghost" id="help">Installer l'appli sur mon téléphone</button></div>
   <p class="muted" style="margin:16px 4px">Budget Malin · tes données ne quittent jamais ton téléphone.</p>
   <button class="btn ghost" id="wipe" style="border-color:var(--red);color:var(--red)">Tout effacer</button>`;
 }
@@ -362,6 +373,7 @@ bind.settings = () => {
     f.text().then((t) => { try { const d = JSON.parse(t); if (!d.cats) throw 0; S = Object.assign(fresh(), d); save(); render(); toast('Sauvegarde restaurée ✓'); } catch (err) { toast('Fichier de sauvegarde invalide'); } });
   };
   $('help').onclick = () => installHelp(true);
+  $('replay').onclick = () => { S.tips = {}; save(); startTour(); };
   $('wipe').onclick = () => { if (confirm('Effacer toutes tes données ? Impossible à annuler.')) { S = fresh(); save(); render(); } };
 };
 
@@ -396,10 +408,57 @@ function installHelp(force) {
 }
 function maybeInstallHelp() { if (!S.installSeen && !standalone()) setTimeout(() => installHelp(false), 400); }
 
+
+// ---------- guided tour & tips ----------
+const TOUR = [
+  { tab: 'home', sel: '.hero', txt: "Ça, c'est le plus important : ce que tu peux dépenser <b>aujourd'hui</b>, jusqu'à ta prochaine paie. Ça se met à jour tout seul à chaque dépense." },
+  { tab: 'home', sel: '#fab', txt: "À chaque fois que tu dépenses de l'argent (courses, kebab, essence…), appuie sur ce <b>+</b>. Tu tapes le montant, tu choisis la catégorie, et c'est enregistré." },
+  { tab: 'home', sel: '.cat-card', txt: "Ici, tes <b>catégories</b>. La barre se remplit quand tu dépenses. Si tu dépasses ton budget, ça passe en <b style='color:var(--red)'>rouge</b>." },
+  { tab: 'home', sel: 'nav [data-tab="spend"]', txt: "<b>Dépenses</b> : la liste de tout ce que tu as dépensé depuis ta paie. Une erreur ? Tu supprimes avec la croix." },
+  { tab: 'home', sel: 'nav [data-tab="shop"]', txt: "<b>Courses</b> : tu mets ton budget et le nombre de personnes, l'appli fait le menu et la liste. Dans le magasin, tu coches ce que tu prends." },
+  { tab: 'home', sel: 'nav [data-tab="subs"]', txt: "<b>Abonnements</b> : ajoute Netflix, ton forfait, la salle… et vois combien ça te coûte vraiment par an." },
+  { tab: 'home', sel: 'nav [data-tab="settings"]', txt: "<b>Réglages</b> : change tes revenus, ton jour de paie et tes budgets. Tu peux aussi <b>revoir ce tuto</b> ici." },
+  { tab: 'home', sel: '#fab', txt: "À toi ! Appuie sur le <b>+</b> et ajoute ta première dépense. 💪", last: true },
+];
+let tourI = -1;
+function startTour() { tourI = 0; tab = 'home'; render(); showTourStep(); }
+function endTour() { document.querySelectorAll('.tour-mask,.tour-hole,.tour-bub').forEach((e) => e.remove()); tourI = -1; S.tourDone = true; save(); maybeInstallHelp(); }
+function showTourStep() {
+  document.querySelectorAll('.tour-mask,.tour-hole,.tour-bub').forEach((e) => e.remove());
+  const st = TOUR[tourI]; if (!st) return endTour();
+  if (tab !== st.tab) { tab = st.tab; render(); }
+  const el = document.querySelector(st.sel); if (!el) { tourI++; return showTourStep(); }
+  el.scrollIntoView({ block: 'center' });
+  setTimeout(() => {
+    const r = el.getBoundingClientRect(), pad = 6;
+    const mask = document.createElement('div'); mask.className = 'tour-mask';
+    const hole = document.createElement('div'); hole.className = 'tour-hole';
+    Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    const bub = document.createElement('div'); bub.className = 'tour-bub';
+    const below = r.top + r.height / 2 < innerHeight / 2;
+    bub.innerHTML = `${below ? '<div class="tour-arrow">⬆️</div>' : ''}<div class="s">Étape ${tourI + 1} / ${TOUR.length}</div><p>${st.txt}</p>
+      <div class="row"><button class="btn small ghost" id="tskip" style="flex:none">Passer</button><button class="btn" id="tnext">${st.last ? "C'est compris" : 'Suivant →'}</button></div>${below ? '' : '<div class="tour-arrow" style="margin:6px 0 -4px">⬇️</div>'}`;
+    document.body.append(mask, hole, bub);
+    if (below) bub.style.top = Math.min(innerHeight - bub.offsetHeight - 10, r.bottom + 14) + 'px';
+    else bub.style.top = Math.max(10, r.top - bub.offsetHeight - 14) + 'px';
+    $('tnext').onclick = () => { tourI++; showTourStep(); };
+    $('tskip').onclick = endTour;
+  }, 120);
+}
+const TIPS = {
+  home: "<span class='h'>💡 Comment ça marche</span>Ajoute chaque dépense avec le <b>+</b> en bas à droite. Le gros chiffre vert te dit combien tu peux encore dépenser aujourd'hui.",
+  spend: "<span class='h'>💡 Tes dépenses</span><ol><li>Appuie sur <b>+ Ajouter une dépense</b></li><li>Tape le montant (ex : 12,50)</li><li>Choisis la catégorie, puis <b>Enregistrer</b></li></ol>",
+  shop: "<span class='h'>💡 Faire tes courses</span><ol><li>Mets ton <b>budget</b>, le nombre de <b>personnes</b> et de <b>jours</b></li><li>Change les prix jaunes avec ceux de ton magasin si tu les connais</li><li>Au magasin, <b>coche</b> chaque article que tu prends</li></ol>",
+  subs: "<span class='h'>💡 Tes abonnements</span><ol><li>Écris le nom (ex : Netflix) et le prix par mois</li><li>Appuie sur <b>Ajouter</b></li><li>Touche <b>Je garde</b> pour le passer en <b>À couper</b> et voir ce que tu économises</li></ol>",
+  settings: "<span class='h'>💡 Réglages</span>Change tes revenus, ton jour de paie ou le budget de chaque catégorie : tout se recalcule tout seul.",
+};
+function tipHtml(t) { return (S.tips || {})[t] ? '' : `<div class="tip">${TIPS[t]}<button class="close" data-tipx="${t}" aria-label="Fermer l'aide">✕</button></div>`; }
+function bindTips() { document.querySelectorAll('[data-tipx]').forEach((b) => { b.onclick = () => { S.tips = Object.assign({}, S.tips, { [b.dataset.tipx]: true }); save(); render(); }; }); }
+
 document.querySelectorAll('nav button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
 $('fab').onclick = addSpend;
 render();
-if (S.setup) maybeInstallHelp();
+if (S.setup && !S.tourDone) startTour(); else if (S.setup) maybeInstallHelp();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
