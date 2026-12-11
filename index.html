@@ -31,6 +31,8 @@
   .cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:30px}
   .cta small{color:var(--muted);font-size:14px}
   /* the sheet replica */
+  .phone{justify-self:center;width:min(330px,80vw);background:#111;border-radius:44px;padding:12px;box-shadow:0 30px 60px -30px rgba(40,30,10,.5)}
+  .phone img{width:100%;display:block;border-radius:34px}
   .sheet{background:var(--paper);border:1px solid var(--line);box-shadow:0 30px 60px -32px rgba(40,30,10,.4)}
   .bar{height:30px;background:#EDEAE3;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;color:var(--muted)}
   .bar b{width:9px;height:9px;border-radius:50%;background:#D1CCC0}
@@ -110,29 +112,15 @@
 
   <div class="hero">
     <div>
-      <span class="kicker">Tableau Excel &amp; Google Sheets · en français</span>
+      <span class="kicker">Appli pour ton téléphone · en français</span>
       <h1>Combien tu peux dépenser <em>aujourd'hui</em>&nbsp;?</h1>
       <p class="lead">La plupart des budgets te donnent un total pour le mois. Celui-ci te dit combien tu peux dépenser par jour jusqu'à ta prochaine paie. Tu notes tes dépenses, il fait le reste.</p>
       <div class="cta">
         <a class="btn" href="https://payhip.com/b/OaKQ4">Je le veux · 9,90 €</a>
-        <small>Paiement unique · téléchargement immédiat</small>
+        <small>Prix de lancement jusqu'au 11 janvier (au lieu de 12,90 €) · paiement unique, sans abonnement</small>
       </div>
     </div>
-    <div class="sheet" aria-label="Aperçu de l'onglet Ma situation">
-      <div class="bar"><b></b><b></b><b></b><span>Mon-Budget-Malin.xlsx</span></div>
-      <div class="sin">
-        <h3>Ma situation</h3>
-        <p>Tout ce qu'il faut savoir, en un coup d'œil. Rien à remplir ici.</p>
-        <div class="cards">
-          <div class="card"><div class="l">Tu peux encore dépenser, PAR JOUR :</div><div class="v">221,85 €</div><div class="n">pendant 3 jours, jusqu'à ta paie</div></div>
-          <div class="card"><div class="l">Ton score argent</div><div class="v">77 / 100</div><div class="n">Niveau : Malin</div></div>
-          <div class="card"><div class="l">Reste du mois</div><div class="v k">665,56 €</div><div class="n">Mois affiché : Janvier</div></div>
-          <div class="card"><div class="l">Tes abonnements te coûtent, par an :</div><div class="v k">917,40 €</div><div class="n">soit 102 kebabs</div></div>
-        </div>
-      </div>
-      <div class="tabs"><div class="on">Ma situation</div><div>Tableau de bord</div><div>Dépenses</div><div>Abonnements</div><div>Objectifs</div></div>
-    </div>
-  </div>
+    <div class="phone" aria-label="Aperçu de l'appli Budget Malin"><img src="app-home.png" alt="Écran d'accueil de l'appli : tu peux dépenser 26,22 € aujourd'hui"></div>
 </div>
 
 <section id="essaie">
@@ -158,16 +146,16 @@
 <section>
   <div class="wrap">
     <span class="kicker">Ce qu'il y a dedans</span>
-    <h2>Neuf onglets, et aucun ne te demande d'être bon en maths.</h2>
+    <h2>Tout ce qu'il y a dedans, et rien ne te demande d'être bon en maths.</h2>
     <div class="list">
-      <div class="item"><div><h4>Ma situation</h4><p>Ce que tu peux dépenser par jour, ton score argent sur 100 (de « Mode survie » à « Boss du budget »), le reste du mois.</p></div></div>
+      <div class="item"><div><h4>Démarrage guidé</h4><p>Quelques questions (ce que tu touches, ton loyer, tes factures…) et ton budget est prêt tout seul. Ensuite, ce que tu peux dépenser par jour, en gros.</p></div></div>
       <div class="item"><div><h4>Tableau de bord</h4><p>Tu choisis le mois, tu vois budget et dépenses par catégorie. Ce qui dépasse passe en rouge. Graphique et règle 50/30/20.</p></div></div>
-      <div class="item"><div><h4>Dépenses</h4><p>Une ligne par achat : la date, la catégorie dans une liste, le montant. C'est tout.</p></div></div>
+      <div class="item"><div><h4>Une dépense en 3 secondes</h4><p>Le montant, la catégorie, c'est noté. Avant d'enregistrer, l'appli te dit combien il te restera par jour.</p></div></div>
       <div class="item"><div><h4>Abonnements</h4><p>Leur vrai prix à l'année, en euros et en kebabs, et ce que tu gagnes à couper ceux qui ne servent à rien.</p></div></div>
       <div class="item"><div><h4>Objectifs</h4><p>Permis, voyage, coussin de sécurité : il te dit combien mettre de côté chaque mois pour y arriver à temps.</p></div></div>
       <div class="item"><div><h4>Dettes</h4><p>Méthode boule de neige : il te dit quelle dette rembourser en premier pour t'en sortir plus vite.</p></div></div>
       <div class="item"><div><h4>Défi 52 semaines</h4><p>1 € la première semaine, 2 € la deuxième… Tu coches, et à la fin de l'année tu as 1 378 € de côté.</p></div></div>
-      <div class="item"><div><h4>Mode d'emploi</h4><p>Cinq lignes pour démarrer, et des exemples déjà remplis pour voir comment ça marche avant de mettre tes chiffres.</p></div></div>
+      <div class="item"><div><h4>Courses petit budget</h4><p>Ton budget et le nombre de personnes : menu de la semaine, liste à cocher et vrais prix relevés en magasin.</p></div></div>
     </div>
   </div>
 </section>
@@ -201,9 +189,9 @@
     <span class="kicker">Comment ça se passe</span>
     <h2>Deux minutes pour l'installer, trente secondes par jour.</h2>
     <div class="steps">
-      <div><h4>1. Tu paies</h4><p>9,90 €, une seule fois, par carte ou PayPal. Pas d'abonnement.</p></div>
-      <div><h4>2. Tu télécharges</h4><p>Le lien arrive tout de suite sur la page et par email. Tu l'ouvres dans Excel, ou tu l'importes dans Google Sheets pour l'avoir sur ton téléphone.</p></div>
-      <div><h4>3. Tu remplis</h4><p>Tes revenus et tes budgets une fois, puis tes dépenses au fil de l'eau. Le reste se calcule.</p></div>
+      <div><h4>1. Tu paies</h4><p>9,90 € (prix de lancement), une seule fois, par carte ou PayPal. Pas d'abonnement.</p></div>
+      <div><h4>2. Tu ouvres l'appli</h4><p>Tu reçois tout de suite le lien et le QR code. Tu l'ajoutes à ton écran d'accueil comme une vraie appli (iPhone et Android). Le tableau Excel est offert en bonus.</p></div>
+      <div><h4>3. Tu réponds</h4><p>L'appli te pose quelques questions et prépare ton budget. Ensuite, un + à chaque dépense. Le reste se calcule.</p></div>
     </div>
   </div>
 </section>
@@ -213,11 +201,11 @@
     <span class="kicker">Questions</span>
     <h2>Avant d'acheter.</h2>
     <div style="margin-top:28px;max-width:760px">
-      <details><summary>Je n'ai pas Excel, ça marche quand même ?</summary><p>Oui. Google Sheets est gratuit : tu ouvres sheets.google.com, Fichier → Importer, et tu choisis le fichier. Ça marche aussi avec LibreOffice.</p></details>
-      <details><summary>Je peux l'utiliser sur mon téléphone ?</summary><p>Oui, avec l'appli Google Sheets une fois le fichier importé. Sur ordinateur c'est plus confortable pour la première configuration.</p></details>
+      <details><summary>C'est une vraie appli ?</summary><p>C'est une appli web : tu l'ouvres avec le lien, puis tu l'ajoutes à ton écran d'accueil. Elle a son icône, s'ouvre en plein écran et marche même sans internet. Pas besoin de l'App Store.</p></details>
+      <details><summary>Ça marche sur iPhone et Android ?</summary><p>Oui, avec Safari sur iPhone et Chrome sur Android. Le guide reçu après l'achat explique l'installation pas à pas.</p></details>
       <details><summary>Il faut payer tous les mois ?</summary><p>Non. Tu paies 9,90 € une fois et le fichier est à toi, pour tous les mois et toutes les années que tu veux.</p></details>
       <details><summary>Et si je suis nul en maths ?</summary><p>Tu n'as rien à calculer. Tu écris des montants dans les cases jaunes, les formules font tout le reste.</p></details>
-      <details><summary>Mes données partent quelque part ?</summary><p>Non. C'est un fichier, il reste sur ton ordinateur ou dans ton Google Drive. Personne d'autre ne voit tes chiffres.</p></details>
+      <details><summary>Mes données partent quelque part ?</summary><p>Non. Tes chiffres restent sur ton téléphone : pas de compte, pas de banque à connecter. Seule la recherche de prix réels interroge une base de prix publique, sans tes données.</p></details>
     </div>
   </div>
 </section>
