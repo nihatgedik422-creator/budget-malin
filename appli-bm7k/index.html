@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F766E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Budget Malin">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Budget Malin</title>
+<style>
+  :root{--bg:#F4F1EA;--card:#fff;--ink:#1F2328;--muted:#6B7280;--line:#E7E2D8;--acc:#0F766E;--acc-l:#E6F4F1;--red:#B42318;--red-l:#FDECEA;--yel:#FFE14D;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);overscroll-behavior-y:none}
+  body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+  input,select{font-size:16px}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  h1{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1}
+  h2{font-size:15px;color:var(--muted);font-weight:600;margin:22px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .hero{background:var(--acc);color:#fff;border-radius:20px;padding:20px}
+  .hero .l{opacity:.85;font-size:15px}
+  .hero .v{font-family:var(--serif);font-size:54px;line-height:1.05;margin:4px 0;font-variant-numeric:tabular-nums}
+  .hero .n{font-size:15px;opacity:.9}
+  .hero.bad{background:var(--red)}
+  .row{display:flex;gap:10px}
+  .row>*{flex:1}
+  .stat .l{font-size:13px;color:var(--muted)}
+  .stat .v{font-size:22px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .bar{height:8px;background:var(--acc-l);border-radius:4px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--acc);border-radius:4px}
+  .cat{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+  .cat:last-child{border-bottom:0}
+  .cat b{font-weight:600}
+  .cat .r{font-variant-numeric:tabular-nums;font-size:15px}
+  .over .r{color:var(--red);font-weight:700}
+  .over .bar i{background:var(--red)}
+  .alert{background:var(--red-l);color:var(--red);border-radius:14px;padding:12px 14px;font-weight:600;font-size:15px;margin-top:12px}
+  .ok{background:var(--acc-l);color:var(--acc)}
+  .btn{display:block;width:100%;background:var(--acc);color:#fff;font-weight:700;font-size:17px;padding:16px;border-radius:14px;text-align:center}
+  .btn.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+  .btn.small{padding:10px 14px;font-size:15px;width:auto;display:inline-block}
+  .fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff;font-size:34px;line-height:64px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:5}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+  nav button{flex:1;padding:10px 0 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button span{font-size:22px;line-height:1}
+  nav button.on{color:var(--acc);font-weight:700}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+  .field input,.field select{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .field input:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:10px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:15px}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+  .amount{font-family:var(--serif);font-size:56px;text-align:center;padding:10px 0;font-variant-numeric:tabular-nums}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
+  .keys button{background:#fff;border:1px solid var(--line);border-radius:14px;font-size:24px;padding:14px 0;font-weight:600}
+  .keys button:active{background:var(--acc-l)}
+  .list .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .list .it:last-child{border-bottom:0}
+  .it .t{flex:1}
+  .it .t small{display:block;color:var(--muted);font-size:13px}
+  .it .a{font-weight:700;font-variant-numeric:tabular-nums}
+  .x{color:var(--muted);font-size:20px;padding:4px 8px}
+  .check{width:28px;height:28px;border-radius:8px;border:2px solid var(--acc);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+  .done .check{background:var(--acc)}
+  .done .t{text-decoration:line-through;color:var(--muted)}
+  .price{width:76px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:right;background:#FFF8E1}
+  .muted{color:var(--muted);font-size:14px}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end}
+  .sheet>div{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .sheet h1{margin-bottom:12px}
+  .hidden{display:none!important}
+  .tag{display:inline-block;background:var(--yel);font-weight:700;border-radius:6px;padding:2px 8px;font-size:13px}
+  .step{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+  .step .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<button class="fab hidden" id="fab" aria-label="Ajouter une dépense">+</button>
+<nav id="nav" class="hidden">
+  <button data-tab="home"><span>🏠</span>Accueil</button>
+  <button data-tab="spend"><span>🧾</span>Dépenses</button>
+  <button data-tab="shop"><span>🛒</span>Courses</button>
+  <button data-tab="subs"><span>📺</span>Abonnements</button>
+  <button data-tab="settings"><span>⚙️</span>Réglages</button>
+</nav>
+<div id="sheet" class="sheet hidden"><div id="sheetIn"></div></div>
+
+<script>
+'use strict';
+// ---------- data ----------
+const KEY = 'budgetmalin.v1';
+const DEFAULT_CATS = [
+  ['Logement', 'besoin', 650], ['Courses', 'besoin', 300], ['Transport', 'besoin', 100], ['Factures', 'besoin', 80],
+  ['Sorties & restos', 'envie', 100], ['Shopping', 'envie', 60], ['Loisirs', 'envie', 40], ['Épargne', 'epargne', 100],
+];
+const SHOP_ITEMS = [ // name, need per person for 7 days, unit, pack size, indicative pack price
+  ['Pâtes', 0.25, 'kg', 1, 1.05], ['Riz', 0.15, 'kg', 1, 1.45], ['Lentilles corail', 0.08, 'kg', 0.5, 1.39],
+  ['Haricots rouges (boîte)', 0.35, 'boîte', 1, 0.69], ['Purée de tomates (500 g)', 0.4, 'pot', 1, 0.85], ['Curry / épices', 0, 'sachet', 1, 0.99],
+  ['Œufs', 2, 'œuf', 12, 2.49], ['Lait', 0.2, 'L', 1, 0.95], ['Fromage râpé', 0.03, 'kg', 0.2, 1.65],
+  ['Pommes de terre', 0.5, 'kg', 2.5, 2.29], ['Carottes', 0.25, 'kg', 1, 0.99], ['Oignons', 0.1, 'kg', 1, 1.29],
+  ['Légumes pour soupe (surgelés)', 0.2, 'kg', 1, 1.79], ['Pain (baguette)', 0.5, 'baguette', 1, 0.45],
+];
+const MENU = ['Lun · Pâtes sauce tomate & fromage', 'Mar · Riz & lentilles corail au curry', 'Mer · Omelette & pommes de terre',
+  'Jeu · Soupe de légumes & pain', 'Ven · Chili sans viande (haricots, riz, tomate)', 'Sam · Gratin de pâtes', 'Dim · Patates, œufs durs & carottes râpées'];
+
+function fresh() {
+  return {
+    setup: false, income: 1600, payday: 5, kebab: 9,
+    cats: DEFAULT_CATS.map(([name, type, budget]) => ({ name, type, budget })),
+    spends: [], subs: [],
+    shop: { budget: 25, people: 4, days: 7, prices: SHOP_ITEMS.map((i) => i[4]), done: [] },
+    installSeen: false,
+  };
+}
+let S;
+function load() { try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = fresh(); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ } }
+load();
+
+// ---------- helpers ----------
+const eur = (n) => (Math.round(n * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const eur0 = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const day0 = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+const $ = (id) => document.getElementById(id);
+const fr = (n) => String(n).replace('.', ',');
+function payDates(now = new Date()) {
+  const today = day0(now), y = today.getFullYear(), m = today.getMonth(), p = Math.min(28, Math.max(1, +S.payday || 1));
+  const thisPay = new Date(y, m, p);
+  const last = today >= thisPay ? thisPay : new Date(y, m - 1, p);
+  const next = today >= thisPay ? new Date(y, m + 1, p) : thisPay;
+  return { today, last, next, daysLeft: Math.max(1, Math.round((next - today) / 864e5)) };
+}
+function period() {
+  const { last, next } = payDates();
+  const sp = S.spends.filter((s) => { const d = new Date(s.date); return d >= last && d < next; });
+  const byCat = {}; S.cats.forEach((c) => { byCat[c.name] = 0; });
+  sp.forEach((s) => { byCat[s.cat] = (byCat[s.cat] || 0) + s.amount; });
+  const spent = sp.reduce((a, s) => a + s.amount, 0);
+  return { sp, byCat, spent };
+}
+function shopCalc() {
+  const k = (+S.shop.people || 1) * (+S.shop.days || 7) / 7;
+  const rows = SHOP_ITEMS.map(([name, pp, unit, pack], i) => {
+    const need = Math.round(pp * k * 100) / 100;
+    const packs = pp === 0 ? 1 : Math.ceil(need / pack);
+    const price = +S.shop.prices[i] || 0;
+    return { i, name, unit, need, packs, price, total: packs * price, done: S.shop.done.includes(i) };
+  });
+  const total = rows.reduce((a, r) => a + r.total, 0);
+  return { rows, total, left: (+S.shop.budget || 0) - total, todo: rows.filter((r) => !r.done) };
+}
+function score() {
+  const p = period(), inc = +S.income || 0;
+  const saved = S.cats.filter((c) => c.type === 'epargne').reduce((a, c) => a + (p.byCat[c.name] || 0), 0);
+  const overs = S.cats.filter((c) => c.type !== 'epargne' && (p.byCat[c.name] || 0) > c.budget).length;
+  const s = Math.round(40 * Math.min(1, inc ? saved / (0.2 * inc) : 0) + 30 * (1 - overs / Math.max(1, S.cats.length)) + 30 * (inc - p.spent >= 0 ? 1 : 0));
+  const lvl = s < 40 ? 'Mode survie' : s < 60 ? 'Débrouillard' : s < 80 ? 'Malin' : 'Boss du budget';
+  return { s, lvl, overs };
+}
+
+// ---------- screens ----------
+let tab = 'home';
+function render() {
+  const app = $('app');
+  if (!S.setup) { $('nav').classList.add('hidden'); $('fab').classList.add('hidden'); app.innerHTML = setupView(); bindSetup(); return; }
+  $('nav').classList.remove('hidden');
+  $('fab').classList.toggle('hidden', !(tab === 'home' || tab === 'spend'));
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  app.innerHTML = ({ home: homeView, spend: spendView, shop: shopView, subs: subsView, settings: settingsView })[tab]();
+  bind[tab] && bind[tab]();
+  window.scrollTo(0, 0);
+}
+
+function setupView() {
+  return `<h1 style="margin-top:12px">Bienvenue 👋</h1>
+  <p class="muted" style="margin:8px 0 18px">Deux questions et c'est parti. Tu pourras tout changer plus tard dans Réglages.</p>
+  <div class="card">
+    <div class="field"><label for="inc">Combien tu touches par mois ? (salaire, aides…)</label><input id="inc" type="text" inputmode="decimal" autocomplete="off" placeholder="ex : 1600" value=""></div>
+    <div class="field"><label for="pay">Ta paie tombe le combien du mois ?</label><input id="pay" type="number" inputmode="numeric" min="1" max="28" placeholder="ex : 5" value=""></div>
+    <p class="muted" style="margin-bottom:14px">On a préparé des budgets par catégorie (loyer, courses, sorties…). Ajuste-les ensuite dans Réglages.</p>
+    <button class="btn" id="go">C'est parti</button>
+  </div>`;
+}
+function bindSetup() {
+  $('go').onclick = () => {
+    const inc = parseFloat(String($('inc').value).replace(',', '.')), pay = parseInt($('pay').value, 10);
+    if (!(inc > 0)) { $('inc').focus(); return toast('Indique ce que tu touches par mois'); }
+    if (!(pay >= 1 && pay <= 31)) { $('pay').focus(); return toast('Indique le jour de ta paie (1 à 31)'); }
+    S.income = inc; S.payday = Math.min(28, pay); S.setup = true; save(); render(); maybeInstallHelp();
+  };
+}
+
+function homeView() {
+  const { daysLeft, next } = payDates(), p = period(), left = (+S.income || 0) - p.spent, perDay = Math.max(0, left) / daysLeft;
+  const sc = score(), sh = shopCalc();
+  const nextTxt = next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const cats = S.cats.map((c) => {
+    const d = p.byCat[c.name] || 0, pct = c.budget ? Math.min(100, d / c.budget * 100) : 0, over = c.type !== 'epargne' && d > c.budget;
+    return `<div class="cat ${over ? 'over' : ''}"><div style="flex:1"><b>${esc(c.name)}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="r" style="margin-left:14px;text-align:right">${over ? '−' + eur0(d - c.budget) : eur0(c.budget - d)}<br><small class="muted">${over ? 'de trop' : 'reste'}</small></div></div>`;
+  }).join('');
+  return `<h1 style="margin:6px 2px 14px">Budget <i style="color:var(--acc)">Malin</i></h1>
+  <div class="hero ${left < 0 ? 'bad' : ''}">
+    <div class="l">Tu peux dépenser aujourd'hui</div>
+    <div class="v">${eur(perDay)}</div>
+    <div class="n">par jour pendant ${daysLeft} jour${daysLeft > 1 ? 's' : ''}, jusqu'à ta paie du ${nextTxt}</div>
+  </div>
+  ${left < 0 ? `<div class="alert">Tu as dépassé de ${eur(-left)} ce mois-ci. On freine jusqu'à la paie.</div>` : ''}
+  ${sh.todo.length && S.shop.started ? `<div class="alert" data-go="shop">🛒 Il te reste ${sh.todo.length} article${sh.todo.length > 1 ? 's' : ''} à acheter : ${esc(sh.todo.slice(0, 4).map((r) => r.name).join(', '))}${sh.todo.length > 4 ? '…' : ''}</div>` : ''}
+  <div class="row" style="margin-top:12px">
+    <div class="card stat"><div class="l">Reste du mois</div><div class="v">${eur0(left)}</div></div>
+    <div class="card stat"><div class="l">Score argent</div><div class="v">${sc.s}/100</div><div class="muted" style="font-size:13px">${sc.lvl}</div></div>
+  </div>
+  <h2>Mes catégories</h2>
+  <div class="card">${cats}</div>
+  <p class="muted" style="margin:14px 4px">Touche <b>+</b> à chaque dépense. Ça prend 3 secondes.</p>`;
+}
+const bind = {};
+bind.home = () => { document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = () => { tab = e.dataset.go; render(); }; }); };
+
+function spendView() {
+  const p = period();
+  const items = p.sp.slice().sort((a, b) => b.date - a.date).map((s) => `<div class="it"><div class="t">${esc(s.cat)}${s.note ? ' · ' + esc(s.note) : ''}<small>${new Date(s.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
+    <div class="a">${eur(s.amount)}</div><button class="x" data-del="${s.id}" aria-label="Supprimer">✕</button></div>`).join('');
+  return `<h1 style="margin:6px 2px 4px">Mes dépenses</h1><p class="muted" style="margin:0 2px 14px">Depuis ta dernière paie · total ${eur(p.spent)}</p>
+  <button class="btn" id="add">+ Ajouter une dépense</button>
+  <div class="card list" style="margin-top:14px">${items || '<p class="muted">Rien pour l\'instant. Ajoute ta première dépense.</p>'}</div>`;
+}
+bind.spend = () => {
+  $('add').onclick = addSpend;
+  document.querySelectorAll('[data-del]').forEach((b) => { b.onclick = () => { if (!confirm('Supprimer cette dépense ?')) return; S.spends = S.spends.filter((s) => s.id !== +b.dataset.del); save(); render(); }; });
+};
+
+function addSpend() {
+  let amt = '', cat = S.cats[1] ? S.cats[1].name : S.cats[0].name;
+  const draw = () => {
+    $('sheetIn').innerHTML = `<h1>Nouvelle dépense</h1>
+      <div class="amount" id="amt">${amt ? amt.replace('.', ',') : '0'} €</div>
+      <div class="keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>
+      <div class="chips" style="margin-bottom:14px">${S.cats.map((c) => `<button class="chip ${c.name === cat ? 'on' : ''}" data-c="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>
+      <div class="field"><input id="note" placeholder="Note (facultatif) : ex. kebab avec Sam" maxlength="40"></div>
+      <button class="btn" id="ok">Enregistrer</button><button class="btn ghost" id="cancel" style="margin-top:8px">Annuler</button>`;
+    document.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === '⌫') amt = amt.slice(0, -1);
+      else if (k === ',') { if (!amt.includes('.')) amt = (amt || '0') + '.'; }
+      else if (!(amt.includes('.') && amt.split('.')[1].length >= 2) && amt.length < 7) amt = (amt === '0' ? '' : amt) + k;
+      $('amt').textContent = (amt ? amt.replace('.', ',') : '0') + ' €';
+    });
+    document.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => { cat = b.dataset.c; document.querySelectorAll('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); });
+    $('ok').onclick = () => {
+      const a = parseFloat(amt);
+      if (!(a > 0)) return toast('Tape un montant');
+      S.spends.push({ id: Date.now(), date: Date.now(), amount: Math.round(a * 100) / 100, cat, note: $('note').value.trim() });
+      save(); closeSheet(); render(); toast('Dépense ajoutée ✓');
+    };
+    $('cancel').onclick = closeSheet;
+  };
+  openSheet(); draw();
+}
+
+function shopView() {
+  const c = shopCalc();
+  const rows = c.rows.map((r) => `<div class="it ${r.done ? 'done' : ''}"><button class="check" data-t="${r.i}" aria-label="Acheté">${r.done ? '✓' : ''}</button>
+    <div class="t">${esc(r.name)}<small>${r.packs} × (${r.need ? r.need.toLocaleString('fr-FR') + ' ' + r.unit + ' au total' : '1 ' + r.unit})</small></div>
+    <input class="price" type="text" inputmode="decimal" autocomplete="off" step="0.01" value="${fr(r.price)}" data-p="${r.i}" aria-label="Prix du paquet"></div>`).join('');
+  return `<h1 style="margin:6px 2px 4px">Courses petit budget</h1><p class="muted" style="margin:0 2px 14px">Ton budget, ton nombre de personnes : on fait le menu et la liste.</p>
+  <div class="card"><div class="row">
+    <div class="field"><label>Budget (€)</label><input id="sb" type="text" inputmode="decimal" autocomplete="off" value="${fr(S.shop.budget)}"></div>
+    <div class="field"><label>Personnes</label><input id="sp" type="number" inputmode="numeric" value="${S.shop.people}"></div>
+    <div class="field"><label>Jours</label><input id="sd" type="number" inputmode="numeric" value="${S.shop.days}"></div>
+  </div>
+  <div class="alert ${c.left >= 0 ? 'ok' : ''}" style="margin-top:0">${c.left >= 0 ? '✅ Ça passe ! Total ' + eur(c.total) + ', il te reste ' + eur(c.left) : '❌ Total ' + eur(c.total) + ' : il manque ' + eur(-c.left) + '. Change une marque ou enlève un article.'}</div>
+  <p class="muted" style="margin-top:8px">Soit ${eur(c.total / Math.max(1, S.shop.people * S.shop.days))} par repas et par personne.</p></div>
+  <h2>Le menu (repas du soir)</h2><div class="card">${MENU.map((m) => `<div style="padding:6px 0">${m}</div>`).join('')}</div>
+  <h2>La liste · ${c.todo.length} à acheter</h2>
+  <div class="card list">${rows}</div>
+  <p class="muted" style="margin:10px 4px">Prix indicatifs de supermarché discount (cases jaunes) : mets ceux de ton magasin. Coche dans le magasin, l'accueil te rappelle ce qui manque.</p>
+  <button class="btn ghost" id="reset">Nouvelle liste (tout décocher)</button>`;
+}
+bind.shop = () => {
+  const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? n : d; };
+  $('sb').onchange = (e) => { S.shop.budget = num(e.target.value, 25); save(); render(); };
+  $('sp').onchange = (e) => { S.shop.people = Math.round(num(e.target.value, 1)); save(); render(); };
+  $('sd').onchange = (e) => { S.shop.days = Math.round(num(e.target.value, 7)); save(); render(); };
+  document.querySelectorAll('[data-p]').forEach((i) => { i.onchange = () => { S.shop.prices[+i.dataset.p] = num(i.value, 0); save(); render(); }; });
+  document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => {
+    const i = +b.dataset.t; S.shop.started = true;
+    S.shop.done = S.shop.done.includes(i) ? S.shop.done.filter((x) => x !== i) : S.shop.done.concat(i); save(); render();
+  }; });
+  $('reset').onclick = () => { S.shop.done = []; S.shop.started = true; save(); render(); toast('Nouvelle liste prête'); };
+};
+
+function subsView() {
+  const yr = S.subs.reduce((a, s) => a + s.price * 12, 0), cut = S.subs.filter((s) => s.cut).reduce((a, s) => a + s.price * 12, 0);
+  const items = S.subs.map((s, i) => `<div class="it"><div class="t">${esc(s.name)}<small>${eur(s.price)} / mois · ${eur0(s.price * 12)} / an</small></div>
+    <button class="chip ${s.cut ? 'on' : ''}" data-cut="${i}" style="${s.cut ? 'background:var(--red);border-color:var(--red)' : ''}">${s.cut ? 'À couper' : 'Je garde'}</button>
+    <button class="x" data-rm="${i}" aria-label="Supprimer">✕</button></div>`).join('');
+  return `<h1 style="margin:6px 2px 14px">Abonnements</h1>
+  <div class="hero"><div class="l">Tes abonnements te coûtent par an</div><div class="v">${eur0(yr)}</div>
+    <div class="n">soit ${Math.round(yr / (+S.kebab || 9))} kebabs 🥙${cut ? ' · tu récupères ' + eur0(cut) + ' si tu coupes' : ''}</div></div>
+  <div class="card list" style="margin-top:12px">${items || '<p class="muted">Ajoute Netflix, Spotify, ton forfait, la salle…</p>'}</div>
+  <div class="card" style="margin-top:12px"><div class="row">
+    <div class="field"><label>Abonnement</label><input id="sn" placeholder="ex : Netflix"></div>
+    <div class="field" style="flex:.6"><label>€ / mois</label><input id="spr" type="text" inputmode="decimal" autocomplete="off" placeholder="13,49"></div></div>
+    <button class="btn" id="sadd">Ajouter</button></div>`;
+}
+bind.subs = () => {
+  $('sadd').onclick = () => {
+    const n = $('sn').value.trim(), pr = parseFloat(String($('spr').value).replace(',', '.'));
+    if (!n || !(pr > 0)) return toast('Nom et prix par mois');
+    S.subs.push({ name: n, price: pr, cut: false }); save(); render();
+  };
+  document.querySelectorAll('[data-cut]').forEach((b) => { b.onclick = () => { const s = S.subs[+b.dataset.cut]; s.cut = !s.cut; save(); render(); }; });
+  document.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => { S.subs.splice(+b.dataset.rm, 1); save(); render(); }; });
+};
+
+function settingsView() {
+  return `<h1 style="margin:6px 2px 14px">Réglages</h1>
+  <div class="card">
+    <div class="field"><label>Revenus par mois (€)</label><input id="ri" type="text" inputmode="decimal" autocomplete="off" value="${fr(S.income)}"></div>
+    <div class="field"><label>Jour de la paie</label><input id="rp" type="number" inputmode="numeric" min="1" max="28" value="${S.payday}"></div>
+  </div>
+  <h2>Budgets par catégorie (€ / mois)</h2>
+  <div class="card">${S.cats.map((c, i) => `<div class="row" style="align-items:center;margin-bottom:8px"><input value="${esc(c.name)}" data-cn="${i}" style="padding:10px;border:1px solid var(--line);border-radius:10px">
+    <input type="text" inputmode="decimal" autocomplete="off" value="${fr(c.budget)}" data-cb="${i}" style="flex:.45;padding:10px;border:1px solid var(--line);border-radius:10px;text-align:right"></div>`).join('')}
+    <button class="btn small ghost" id="cadd">+ Catégorie</button></div>
+  <h2>Sauvegarde</h2>
+  <div class="card"><p class="muted" style="margin-bottom:10px">Tes données restent sur ce téléphone. Fais une sauvegarde si tu changes de téléphone.</p>
+    <div class="row"><button class="btn small" id="exp">Sauvegarder</button><label class="btn small ghost" style="text-align:center">Restaurer<input id="imp" type="file" accept="application/json" class="hidden"></label></div></div>
+  <h2>Aide</h2>
+  <div class="card"><button class="btn ghost" id="help">Installer l'appli sur mon téléphone</button></div>
+  <p class="muted" style="margin:16px 4px">Budget Malin · tes données ne quittent jamais ton téléphone.</p>
+  <button class="btn ghost" id="wipe" style="border-color:var(--red);color:var(--red)">Tout effacer</button>`;
+}
+bind.settings = () => {
+  const num = (v) => parseFloat(String(v).replace(',', '.'));
+  $('ri').onchange = (e) => { const n = num(e.target.value); if (n > 0) { S.income = n; save(); } };
+  $('rp').onchange = (e) => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= 31) { S.payday = Math.min(28, n); save(); } };
+  document.querySelectorAll('[data-cn]').forEach((i) => { i.onchange = () => {
+    const c = S.cats[+i.dataset.cn], old = c.name, nn = i.value.trim() || old; c.name = nn;
+    S.spends.forEach((s) => { if (s.cat === old) s.cat = nn; }); save();
+  }; });
+  document.querySelectorAll('[data-cb]').forEach((i) => { i.onchange = () => { const n = num(i.value); if (n >= 0) { S.cats[+i.dataset.cb].budget = n; save(); } }; });
+  $('cadd').onclick = () => { S.cats.push({ name: 'Nouvelle catégorie', type: 'envie', budget: 50 }); save(); render(); };
+  $('exp').onclick = () => {
+    const blob = new Blob([JSON.stringify(S)], { type: 'application/json' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'budget-malin-sauvegarde.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $('imp').onchange = (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    f.text().then((t) => { try { const d = JSON.parse(t); if (!d.cats) throw 0; S = Object.assign(fresh(), d); save(); render(); toast('Sauvegarde restaurée ✓'); } catch (err) { toast('Fichier de sauvegarde invalide'); } });
+  };
+  $('help').onclick = () => installHelp(true);
+  $('wipe').onclick = () => { if (confirm('Effacer toutes tes données ? Impossible à annuler.')) { S = fresh(); save(); render(); } };
+};
+
+// ---------- sheet, toast, install ----------
+function openSheet() { $('sheet').classList.remove('hidden'); }
+function closeSheet() { $('sheet').classList.add('hidden'); $('sheetIn').innerHTML = ''; }
+$('sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') closeSheet(); });
+function toast(t) {
+  const d = document.createElement('div'); d.textContent = t;
+  d.style.cssText = 'position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1F2328;color:#fff;padding:12px 18px;border-radius:12px;z-index:30;font-weight:600;max-width:90vw;text-align:center';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 2200);
+}
+const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let deferred = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; });
+function installHelp(force) {
+  if (standalone() && !force) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('sheetIn').innerHTML = `<h1>Mets l'appli sur ton écran d'accueil</h1>
+    <p class="muted">Comme une vraie appli : une icône, en plein écran, même sans internet.</p>
+    ${ios ? `<div class="step"><span class="num">1</span><div>Ouvre cette page dans <b>Safari</b></div></div>
+      <div class="step"><span class="num">2</span><div>Touche le bouton <b>Partager</b> <span class="tag">⬆︎</span> en bas</div></div>
+      <div class="step"><span class="num">3</span><div>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b></div></div>`
+    : `<div class="step"><span class="num">1</span><div>Ouvre cette page dans <b>Chrome</b></div></div>
+      <div class="step"><span class="num">2</span><div>Touche <b>⋮</b> en haut à droite</div></div>
+      <div class="step"><span class="num">3</span><div>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b></div></div>`}
+    ${deferred ? '<button class="btn" id="inst" style="margin-top:8px">Installer maintenant</button>' : ''}
+    <button class="btn ghost" id="later" style="margin-top:8px">J'ai compris</button>`;
+  openSheet();
+  if ($('inst')) $('inst').onclick = async () => { deferred.prompt(); await deferred.userChoice; deferred = null; closeSheet(); };
+  $('later').onclick = () => { S.installSeen = true; save(); closeSheet(); };
+}
+function maybeInstallHelp() { if (!S.installSeen && !standalone()) setTimeout(() => installHelp(false), 400); }
+
+document.querySelectorAll('nav button').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
+$('fab').onclick = addSpend;
+render();
+if (S.setup) maybeInstallHelp();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
