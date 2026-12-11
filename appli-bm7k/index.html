@@ -152,8 +152,10 @@ const fr = (n) => String(n).replace('.', ',');
 function payDates(now = new Date()) {
   const today = day0(now), y = today.getFullYear(), m = today.getMonth(), p = Math.min(28, Math.max(1, +S.payday || 1));
   const thisPay = new Date(y, m, p);
-  const last = today >= thisPay ? thisPay : new Date(y, m - 1, p);
-  const next = today >= thisPay ? new Date(y, m + 1, p) : thisPay;
+  let last = today >= thisPay ? thisPay : new Date(y, m - 1, p);
+  let next = today >= thisPay ? new Date(y, m + 1, p) : thisPay;
+  // "Ma paie est arrivée" pressed: the new month starts that day, next pay about a month later
+  if (S.paidOn) { const pd = day0(S.paidOn); if (pd > last && pd <= today) { last = pd; const n2 = new Date(pd); n2.setMonth(n2.getMonth() + 1); next = n2 > next ? n2 : next; } }
   return { today, last, next, daysLeft: Math.max(1, Math.round((next - today) / 864e5)) };
 }
 function period() {
@@ -318,6 +320,7 @@ function homeView() {
     <div class="v">${eur(perDay)}</div>
     <div class="n">par jour pendant ${daysLeft} jour${daysLeft > 1 ? 's' : ''}, jusqu'à ta paie du ${nextTxt}</div>
   </div>
+  <button class="btn ghost" id="paid" style="margin-top:10px;padding:12px">💰 Ma paie est arrivée</button>
   ${left < 0 ? `<div class="alert">Tu as dépassé de ${eur(-left)} ce mois-ci. On freine jusqu'à la paie.</div>` : ''}
   ${sh.todo.length && S.shop.started ? `<div class="alert" data-go="shop">🛒 Il te reste ${sh.todo.length} article${sh.todo.length > 1 ? 's' : ''} à acheter : ${esc(sh.todo.slice(0, 4).map((r) => r.name).join(', '))}${sh.todo.length > 4 ? '…' : ''}</div>` : ''}
   <div class="row" style="margin-top:12px">
@@ -350,7 +353,10 @@ function homeExtras() {
   ${goal}`;
 }
 const bind = {};
-bind.home = () => { document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = () => { tab = e.dataset.go; render(); }; }); };
+bind.home = () => {
+  document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = () => { tab = e.dataset.go; render(); }; });
+  $('paid').onclick = () => { if (!confirm("Ta paie est arrivée aujourd'hui ? Un nouveau mois de budget commence.")) return; S.paidOn = Date.now(); save(); render(); toast('Nouveau mois, nouveau budget 💰'); };
+};
 
 function spendView() {
   const p = period();
