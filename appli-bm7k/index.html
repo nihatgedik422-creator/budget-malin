@@ -538,7 +538,12 @@ function addSpend() {
     const preview = () => {
       const a = parseFloat(amt) || 0, { daysLeft } = payDates(), p = period(), left = (+S.income || 0) - p.spent - a;
       const c = S.cats.find((x) => x.name === cat), after = (p.byCat[cat] || 0) + a;
-      let t = a ? `Après ça : <b>${eur(Math.max(0, left) / daysLeft)}</b> par jour jusqu'à ta paie` : '';
+      const todayLeft = todayInfo().remain - (isSaving(cat) ? 0 : a);
+      let t = '';
+      if (a) t = (todayLeft >= 0
+        ? `Il te restera <b>${eur(todayLeft)}</b> pour aujourd'hui`
+        : `<span style="color:var(--red);font-weight:700">⚠️ Tu dépasses ton budget du jour de ${eur(-todayLeft)}</span>`)
+        + `<br><span style="font-size:15px">Ensuite : ${eur(Math.max(0, left) / daysLeft)} par jour jusqu'à ta paie</span>`;
       if (a && c && c.type !== 'epargne' && after > c.budget) t += `<br><span style="color:var(--red);font-weight:700">⚠️ Tu dépasses ton budget ${esc(cat)} de ${eur(after - c.budget)}</span>`;
       if (a && left < 0) t += `<br><span style="color:var(--red);font-weight:700">⚠️ Tu passes dans le rouge ce mois-ci</span>`;
       $('prev').innerHTML = t;
