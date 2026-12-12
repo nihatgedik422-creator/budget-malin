@@ -13,16 +13,16 @@
 <link rel="icon" href="icon-192.png">
 <title>Budget Malin</title>
 <style>
-  :root{--bg:#F4F1EA;--card:#fff;--ink:#1F2328;--muted:#6B7280;--line:#E7E2D8;--acc:#0F766E;--acc-l:#E6F4F1;--red:#B42318;--red-l:#FDECEA;--yel:#FFE14D;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+  :root{--bg:#F4F1EA;--card:#fff;--ink:#1F2328;--muted:#4B5563;--line:#E7E2D8;--acc:#0F766E;--acc-l:#E6F4F1;--red:#B42318;--red-l:#FDECEA;--yel:#FFE14D;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{background:var(--bg);color:var(--ink);font:16px/1.4 var(--sans);overscroll-behavior-y:none}
+  html,body{background:var(--bg);color:var(--ink);font:18px/1.45 var(--sans);overscroll-behavior-y:none}
   body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
   button,input,select{font:inherit;color:inherit}
   button{cursor:pointer;border:0;background:none;touch-action:manipulation}
   input,select{font-size:16px}
   .wrap{max-width:520px;margin:0 auto;padding:16px}
-  h1{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1}
-  h2{font-size:15px;color:var(--muted);font-weight:600;margin:22px 2px 8px;text-transform:uppercase;letter-spacing:.04em}
+  h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.15}
+  h2{font-size:20px;color:var(--ink);font-weight:700;margin:26px 2px 10px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
   .hero{background:var(--acc);color:#fff;border-radius:20px;padding:20px}
   .hero .l{opacity:.85;font-size:15px}
@@ -48,8 +48,8 @@
   .btn.small{padding:10px 14px;font-size:15px;width:auto;display:inline-block}
   .fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:var(--ink);color:#fff;font-size:34px;line-height:64px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.25);z-index:5}
   nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
-  nav button{flex:1;padding:10px 0 12px;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button span{font-size:22px;line-height:1}
+  nav button{flex:1;padding:10px 0 12px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button span{font-size:26px;line-height:1}
   nav button.on{color:var(--acc);font-weight:700}
   .field{margin-bottom:14px}
   .field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
@@ -60,7 +60,7 @@
   .chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
   .amount{font-family:var(--serif);font-size:56px;text-align:center;padding:10px 0;font-variant-numeric:tabular-nums}
   .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
-  .keys button{background:#fff;border:1px solid var(--line);border-radius:14px;font-size:24px;padding:14px 0;font-weight:600}
+  .keys button{background:#fff;border:1px solid var(--line);border-radius:14px;font-size:28px;padding:16px 0;font-weight:700}
   .keys button:active{background:var(--acc-l)}
   .list .it{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
   .list .it:last-child{border-bottom:0}
@@ -72,7 +72,7 @@
   .done .check{background:var(--acc)}
   .done .t{text-decoration:line-through;color:var(--muted)}
   .price{width:76px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:right;background:#FFF8E1}
-  .muted{color:var(--muted);font-size:14px}
+  .muted{color:var(--muted);font-size:16px}
   .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:20;display:flex;align-items:flex-end}
   .sheet>div{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
   .sheet h1{margin-bottom:12px}
@@ -95,6 +95,24 @@
   .big-in:focus{outline:none;border-color:var(--acc)}
   .suf{display:block;color:var(--muted);margin-top:6px;font-size:15px}
   .chip.big{font-size:22px;padding:14px 22px;min-width:64px}
+  .bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--ink);color:#fff;font-weight:800;font-size:22px;padding:22px;border-radius:18px;margin-top:14px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+  .status{border-radius:16px;padding:14px 16px;font-size:18px;font-weight:700;margin-top:14px;line-height:1.35}
+  .status.good{background:var(--acc-l);color:var(--acc)} .status.warn{background:#FFF4D6;color:#8A5A00} .status.bad{background:var(--red-l);color:var(--red)}
+  .simple-cat{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .simple-cat:last-child{border-bottom:0}
+  .simple-cat .e{font-size:28px;width:38px;text-align:center}
+  .simple-cat .n{flex:1;font-weight:700}
+  .simple-cat .n small{display:block;font-weight:600;font-size:15px}
+  .simple-cat .r{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  details.more{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+  details.more summary{padding:16px 0;font-weight:700;font-size:18px;cursor:pointer;list-style:none}
+  details.more summary::after{content:' ▾';color:var(--acc)}
+  details.more[open] summary::after{content:' ▴'}
+  .menu-btn{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;font-size:20px;font-weight:700;margin-bottom:12px;text-align:left}
+  .menu-btn span{font-size:30px}
+  .menu-btn small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
+  .back{font-size:18px;font-weight:700;color:var(--acc);padding:6px 0 10px}
+  .howto{background:#fff;border:1px dashed var(--acc);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -102,10 +120,9 @@
 <button class="fab hidden" id="fab" aria-label="Ajouter une dépense">+</button>
 <nav id="nav" class="hidden">
   <button data-tab="home"><span>🏠</span>Accueil</button>
-  <button data-tab="spend"><span>🧾</span>Dépenses</button>
+  <button data-tab="spend"><span>🧾</span>Mes dépenses</button>
   <button data-tab="shop"><span>🛒</span>Courses</button>
-  <button data-tab="subs"><span>📺</span>Abonnements</button>
-  <button data-tab="settings"><span>⚙️</span>Réglages</button>
+  <button data-tab="more"><span>☰</span>Plus</button>
 </nav>
 <div id="sheet" class="sheet hidden"><div id="sheetIn"></div></div>
 
@@ -225,10 +242,10 @@ function render() {
   const app = $('app');
   if (!S.setup) { $('nav').classList.add('hidden'); $('fab').classList.add('hidden'); app.innerHTML = setupView(); bindSetup(); return; }
   $('nav').classList.remove('hidden');
-  $('fab').classList.toggle('hidden', !(tab === 'home' || tab === 'spend'));
-  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-  app.innerHTML = tipHtml(tab) + ({ home: homeView, spend: spendView, shop: shopView, subs: subsView, settings: settingsView })[tab]();
-  bind[tab] && bind[tab](); bindTips();
+  $('fab').classList.add('hidden');
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab || (b.dataset.tab === 'more' && (tab === 'subs' || tab === 'settings'))));
+  app.innerHTML = tipHtml(tab) + ({ home: homeView, spend: spendView, shop: shopView, subs: subsView, settings: settingsView, more: moreView })[tab]();
+  bind[tab] && bind[tab](); bindTips(); bindBack();
   window.scrollTo(0, 0);
 }
 
@@ -305,6 +322,8 @@ function bindSetup() {
   if ($('wback')) $('wback').onclick = () => { st.save && st.save(); WZ.i--; render(); };
 }
 
+const EMO = { 'Logement': '🏠', 'Courses': '🛒', 'Transport': '🚌', 'Factures': '📄', 'Sorties & restos': '🍽️', 'Shopping': '🛍️', 'Loisirs': '🎉', 'Épargne': '🐷' };
+const emo = (n) => EMO[n] || '💶';
 function homeView() {
   const { daysLeft, next } = payDates(), p = period(), left = (+S.income || 0) - p.spent, perDay = Math.max(0, left) / daysLeft;
   const sc = score(), sh = shopCalc();
@@ -314,23 +333,35 @@ function homeView() {
     return `<div class="cat ${over ? 'over' : ''}"><div style="flex:1"><b>${esc(c.name)}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
       <div class="r" style="margin-left:14px;text-align:right">${over ? '−' + eur0(d - c.budget) : eur0(c.budget - d)}<br><small class="muted">${over ? 'de trop' : 'reste'}</small></div></div>`;
   }).join('');
-  return `<h1 style="margin:6px 2px 14px">Budget <i style="color:var(--acc)">Malin</i></h1>
+  const tgt = dailyTarget();
+  const status = left < 0 ? `<div class="status bad">❌ Tu as dépensé ${eur0(-left)} de trop ce mois-ci. Essaie de ne plus rien acheter de pas indispensable jusqu'à ta paie.</div>`
+    : perDay < tgt * 0.6 ? `<div class="status warn">⚠️ Attention, fais doucement : il te reste moins que prévu pour finir le mois.</div>`
+    : `<div class="status good">✅ Tout va bien, continue comme ça.</div>`;
+  const simple = S.cats.filter((c) => c.budget > 0 || (p.byCat[c.name] || 0) > 0).map((c) => {
+    const d = p.byCat[c.name] || 0, rest = c.budget - d, over = c.type !== 'epargne' && d > c.budget, low = !over && c.budget > 0 && rest < c.budget * 0.2 && c.type !== 'epargne';
+    const fixedHere = (S.fixed || []).filter((f) => f.cat === c.name).reduce((a, f) => a + f.amount, 0);
+    if (!over && fixedHere > 0 && rest < 0.01) return `<div class="simple-cat"><div class="e">${emo(c.name)}</div><div class="n">${esc(c.name)}<small style="color:var(--acc)">✅ Payé ce mois-ci</small></div><div class="r">${eur0(fixedHere)}</div></div>`;
+    const word = c.type === 'epargne' ? `<small style="color:var(--acc)">mis de côté : ${eur0(d)}</small>` : over ? '<small style="color:var(--red)">❌ Dépassé</small>' : low ? '<small style="color:#8A5A00">⚠️ Bientôt fini</small>' : '<small style="color:var(--acc)">✅ OK</small>';
+    return `<div class="simple-cat"><div class="e">${emo(c.name)}</div><div class="n">${esc(c.name)}${word}</div><div class="r">${c.type === 'epargne' ? '' : over ? '<span style="color:var(--red)">−' + eur0(-rest) + '</span>' : eur0(rest) + '<br><small class="muted" style="font-weight:500">restant</small>'}</div></div>`;
+  }).join('');
+  return `<p class="muted" style="margin:4px 2px 2px">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+  <h1 style="margin:0 2px 14px">Bonjour 👋</h1>
   <div class="hero ${left < 0 ? 'bad' : ''}">
-    <div class="l">Tu peux dépenser aujourd'hui</div>
+    <div class="l" style="font-size:19px">Aujourd'hui, tu peux dépenser</div>
     <div class="v">${eur(perDay)}</div>
-    <div class="n">par jour pendant ${daysLeft} jour${daysLeft > 1 ? 's' : ''}, jusqu'à ta paie du ${nextTxt}</div>
+    <div class="n" style="font-size:16px">C'est l'argent qu'il te reste <b>par jour</b> jusqu'à ta paie du ${nextTxt} (dans ${daysLeft} jour${daysLeft > 1 ? 's' : ''}).</div>
   </div>
-  <button class="btn ghost" id="paid" style="margin-top:10px;padding:12px">💰 Ma paie est arrivée</button>
-  ${left < 0 ? `<div class="alert">Tu as dépassé de ${eur(-left)} ce mois-ci. On freine jusqu'à la paie.</div>` : ''}
-  ${sh.todo.length && S.shop.started ? `<div class="alert" data-go="shop">🛒 Il te reste ${sh.todo.length} article${sh.todo.length > 1 ? 's' : ''} à acheter : ${esc(sh.todo.slice(0, 4).map((r) => r.name).join(', '))}${sh.todo.length > 4 ? '…' : ''}</div>` : ''}
-  <div class="row" style="margin-top:12px">
-    <div class="card stat"><div class="l">Reste du mois</div><div class="v">${eur0(left)}</div></div>
-    <div class="card stat"><div class="l">Score argent</div><div class="v">${sc.s}/100</div><div class="muted" style="font-size:13px">${sc.lvl}</div></div>
-  </div>
-  ${homeExtras()}
-  <h2>Mes catégories</h2>
-  <div class="card cat-card">${cats}</div>
-  <p class="muted" style="margin:14px 4px">Touche <b>+</b> à chaque dépense. Ça prend 3 secondes.</p>`;
+  <button class="bigbtn" id="addBig">➕ J'ai dépensé de l'argent</button>
+  ${status}
+  ${sh.todo.length && S.shop.started ? `<div class="alert" data-go="shop" style="font-size:17px">🛒 N'oublie pas d'acheter : ${esc(sh.todo.slice(0, 4).map((r) => r.name).join(', '))}${sh.todo.length > 4 ? '…' : ''}</div>` : ''}
+  <div class="card" style="margin-top:14px;text-align:center"><div class="muted">Il te reste pour tout le mois</div><div style="font-size:34px;font-weight:800;margin-top:4px;${left < 0 ? 'color:var(--red)' : ''}">${eur0(left)}</div></div>
+  <h2>Où part ton argent</h2>
+  <div class="card cat-card">${simple}</div>
+  <details class="more"><summary>Voir plus (graphique, objectif, score)</summary>
+    <div class="row" style="margin:4px 0 4px"><div class="card stat"><div class="l">Score argent</div><div class="v">${sc.s}/100</div><div class="muted" style="font-size:14px">${sc.lvl}</div></div></div>
+    ${homeExtras()}
+    <button class="btn ghost" id="paid" style="margin:16px 0 14px;padding:14px">💰 Ma paie est arrivée plus tôt</button>
+  </details>`;
 }
 function homeExtras() {
   const tgt = dailyTarget(), days = lastDays(7), mx = Math.max(tgt, ...days.map((x) => x.tot), 1), st = streak();
@@ -355,6 +386,7 @@ function homeExtras() {
 const bind = {};
 bind.home = () => {
   document.querySelectorAll('[data-go]').forEach((e) => { e.onclick = () => { tab = e.dataset.go; render(); }; });
+  $('addBig').onclick = addSpend;
   $('paid').onclick = () => { if (!confirm("Ta paie est arrivée aujourd'hui ? Un nouveau mois de budget commence.")) return; S.paidOn = Date.now(); save(); render(); toast('Nouveau mois, nouveau budget 💰'); };
 };
 
@@ -375,13 +407,14 @@ bind.spend = () => {
 function addSpend() {
   let amt = '', cat = S.cats[1] ? S.cats[1].name : S.cats[0].name;
   const draw = () => {
-    $('sheetIn').innerHTML = `<h1>Nouvelle dépense</h1>
+    $('sheetIn').innerHTML = `<h1>J'ai dépensé…</h1>
+      <div class="howto">1️⃣ Tape <b>combien</b> tu as payé<br>2️⃣ Touche <b>ce que c'est</b> (courses, transport…)<br>3️⃣ Appuie sur <b>Valider</b></div>
       <div class="amount" id="amt">${amt ? amt.replace('.', ',') : '0'} €</div>
       <div id="prev" class="muted" style="text-align:center;min-height:40px;margin-top:-4px"></div>
       <div class="keys">${['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>
-      <div class="chips" style="margin-bottom:14px">${S.cats.map((c) => `<button class="chip ${c.name === cat ? 'on' : ''}" data-c="${esc(c.name)}">${esc(c.name)}</button>`).join('')}</div>
+      <div class="chips" style="margin-bottom:14px">${S.cats.map((c) => `<button class="chip big ${c.name === cat ? 'on' : ''}" data-c="${esc(c.name)}" style="font-size:18px">${emo(c.name)} ${esc(c.name)}</button>`).join('')}</div>
       <div class="field"><input id="note" placeholder="Note (facultatif) : ex. kebab avec Sam" maxlength="40"></div>
-      <button class="btn" id="ok">Enregistrer</button><button class="btn ghost" id="cancel" style="margin-top:8px">Annuler</button>`;
+      <button class="btn" id="ok" style="font-size:20px;padding:18px">✅ Valider</button><button class="btn ghost" id="cancel" style="margin-top:8px">Annuler</button>`;
     const preview = () => {
       const a = parseFloat(amt) || 0, { daysLeft } = payDates(), p = period(), left = (+S.income || 0) - p.spent - a;
       const c = S.cats.find((x) => x.name === cat), after = (p.byCat[cat] || 0) + a;
@@ -490,12 +523,27 @@ async function showPrices(i, code, name) {
   } catch (e) { $('res').innerHTML = '<p class="muted">Pas de connexion internet.</p>'; }
 }
 
+function moreView() {
+  return `<h1 style="margin:6px 2px 16px">Plus</h1>
+  <button class="menu-btn" data-to="subs"><span>📺</span><div>Mes abonnements<small>Netflix, téléphone, salle… combien ça coûte par an</small></div></button>
+  <button class="menu-btn" data-to="settings"><span>⚙️</span><div>Mes réglages<small>Ce que je touche, ma paie, mon loyer, mon objectif</small></div></button>
+  <button class="menu-btn" id="mtour"><span>❓</span><div>Revoir les explications<small>On te remontre où appuyer</small></div></button>
+  <button class="menu-btn" id="minst"><span>📲</span><div>Mettre l'appli sur mon téléphone<small>Avoir l'icône avec mes autres applis</small></div></button>`;
+}
+bind.more = () => {
+  document.querySelectorAll('[data-to]').forEach((b) => { b.onclick = () => { tab = b.dataset.to; render(); }; });
+  $('mtour').onclick = () => { S.tips = {}; save(); startTour(); };
+  $('minst').onclick = () => installHelp(true);
+};
+const backBtn = () => `<button class="back" data-back="1">← Retour</button>`;
+function bindBack() { document.querySelectorAll('[data-back]').forEach((b) => { b.onclick = () => { tab = 'more'; render(); }; }); }
+
 function subsView() {
   const yr = S.subs.reduce((a, s) => a + s.price * 12, 0), cut = S.subs.filter((s) => s.cut).reduce((a, s) => a + s.price * 12, 0);
   const items = S.subs.map((s, i) => `<div class="it"><div class="t">${esc(s.name)}<small>${eur(s.price)} / mois · ${eur0(s.price * 12)} / an</small></div>
     <button class="chip ${s.cut ? 'on' : ''}" data-cut="${i}" style="${s.cut ? 'background:var(--red);border-color:var(--red)' : ''}">${s.cut ? 'À couper' : 'Je garde'}</button>
     <button class="x" data-rm="${i}" aria-label="Supprimer">✕</button></div>`).join('');
-  return `<h1 style="margin:6px 2px 14px">Abonnements</h1>
+  return backBtn() + `<h1 style="margin:6px 2px 14px">Mes abonnements</h1>
   <div class="hero"><div class="l">Tes abonnements te coûtent par an</div><div class="v">${eur0(yr)}</div>
     <div class="n">soit ${Math.round(yr / (+S.kebab || 9))} kebabs 🥙${cut ? ' · tu récupères ' + eur0(cut) + ' si tu coupes' : ''}</div></div>
   <div class="card list" style="margin-top:12px">${items || '<p class="muted">Ajoute Netflix, Spotify, ton forfait, la salle…</p>'}</div>
@@ -515,7 +563,7 @@ bind.subs = () => {
 };
 
 function settingsView() {
-  return `<h1 style="margin:6px 2px 14px">Réglages</h1>
+  return backBtn() + `<h1 style="margin:6px 2px 14px">Mes réglages</h1>
   <div class="card">
     <div class="field"><label>Revenus par mois (€)</label><input id="ri" type="text" inputmode="decimal" autocomplete="off" value="${fr(S.income)}"></div>
     <div class="field"><label>Jour de la paie</label><input id="rp" type="number" inputmode="numeric" min="1" max="28" value="${S.payday}"></div>
@@ -613,14 +661,14 @@ function maybeInstallHelp() { if (!S.installSeen && !standalone()) setTimeout(()
 
 // ---------- guided tour & tips ----------
 const TOUR = [
-  { tab: 'home', sel: '.hero', txt: "Ça, c'est le plus important : ce que tu peux dépenser <b>aujourd'hui</b>, jusqu'à ta prochaine paie. Ça se met à jour tout seul à chaque dépense." },
-  { tab: 'home', sel: '#fab', txt: "À chaque fois que tu dépenses de l'argent (courses, kebab, essence…), appuie sur ce <b>+</b>. Tu tapes le montant, tu choisis la catégorie, et c'est enregistré." },
-  { tab: 'home', sel: '.cat-card', txt: "Ici, tes <b>catégories</b>. La barre se remplit quand tu dépenses. Si tu dépasses ton budget, ça passe en <b style='color:var(--red)'>rouge</b>." },
-  { tab: 'home', sel: 'nav [data-tab="spend"]', txt: "<b>Dépenses</b> : la liste de tout ce que tu as dépensé depuis ta paie. Une erreur ? Tu supprimes avec la croix." },
-  { tab: 'home', sel: 'nav [data-tab="shop"]', txt: "<b>Courses</b> : tu mets ton budget et le nombre de personnes, l'appli fait le menu et la liste. Dans le magasin, tu coches ce que tu prends." },
-  { tab: 'home', sel: 'nav [data-tab="subs"]', txt: "<b>Abonnements</b> : ajoute Netflix, ton forfait, la salle… et vois combien ça te coûte vraiment par an." },
-  { tab: 'home', sel: 'nav [data-tab="settings"]', txt: "<b>Réglages</b> : change tes revenus, ton jour de paie et tes budgets. Tu peux aussi <b>revoir ce tuto</b> ici." },
-  { tab: 'home', sel: '#fab', txt: "À toi ! Appuie sur le <b>+</b> et ajoute ta première dépense. 💪", last: true },
+  { tab: 'home', sel: '.hero', txt: "Ce grand chiffre, c'est <b>l'argent que tu peux dépenser aujourd'hui</b>. Il change tout seul à chaque dépense." },
+  { tab: 'home', sel: '#addBig', txt: "Quand tu achètes quelque chose (courses, essence, café…), appuie sur ce <b>gros bouton</b>. Tu tapes le prix, tu choisis ce que c'est, et c'est noté." },
+  { tab: 'home', sel: '.status', txt: "Ici, l'appli te dit <b>en une phrase</b> si tout va bien ✅ ou si tu dois faire attention ⚠️." },
+  { tab: 'home', sel: '.cat-card', txt: "Là, tu vois <b>où part ton argent</b> : courses, loyer, transport… et ce qu'il reste pour chaque chose." },
+  { tab: 'home', sel: 'nav [data-tab="spend"]', txt: "<b>Mes dépenses</b> : tout ce que tu as noté. Une erreur ? Tu peux l'effacer." },
+  { tab: 'home', sel: 'nav [data-tab="shop"]', txt: "<b>Courses</b> : l'appli te fait la liste de courses pour la semaine, avec les prix." },
+  { tab: 'home', sel: 'nav [data-tab="more"]', txt: "<b>Plus</b> : tes abonnements, tes réglages, et <b>revoir ces explications</b> quand tu veux." },
+  { tab: 'home', sel: '#addBig', txt: "À toi ! Appuie sur le gros bouton pour noter ta première dépense. 💪", last: true },
 ];
 let tourI = -1;
 function startTour() { tourI = 0; tab = 'home'; render(); showTourStep(); }
@@ -648,7 +696,8 @@ function showTourStep() {
   }, 120);
 }
 const TIPS = {
-  home: "<span class='h'>💡 Comment ça marche</span>Ajoute chaque dépense avec le <b>+</b> en bas à droite. Le gros chiffre vert te dit combien tu peux encore dépenser aujourd'hui.",
+  home: "<span class='h'>💡 Comment ça marche</span>À chaque achat, appuie sur le gros bouton noir <b>« J'ai dépensé de l'argent »</b>. Le chiffre vert te dit combien tu peux encore dépenser aujourd'hui.",
+  more: "<span class='h'>💡 Plus</span>Touche une ligne pour l'ouvrir. Pour revenir, appuie sur <b>← Retour</b>.",
   spend: "<span class='h'>💡 Tes dépenses</span><ol><li>Appuie sur <b>+ Ajouter une dépense</b></li><li>Tape le montant (ex : 12,50)</li><li>Choisis la catégorie, puis <b>Enregistrer</b></li></ol>",
   shop: "<span class='h'>💡 Faire tes courses</span><ol><li>Mets ton <b>budget</b>, le nombre de <b>personnes</b> et de <b>jours</b></li><li>Change les prix jaunes avec ceux de ton magasin si tu les connais</li><li>Au magasin, <b>coche</b> chaque article que tu prends</li></ol>",
   subs: "<span class='h'>💡 Tes abonnements</span><ol><li>Écris le nom (ex : Netflix) et le prix par mois</li><li>Appuie sur <b>Ajouter</b></li><li>Touche <b>Je garde</b> pour le passer en <b>À couper</b> et voir ce que tu économises</li></ol>",
