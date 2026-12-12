@@ -113,6 +113,26 @@
   .menu-btn small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
   .back{font-size:18px;font-weight:700;color:var(--acc);padding:6px 0 10px}
   .howto{background:#fff;border:1px dashed var(--acc);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:16px;line-height:1.5}
+  .q-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+  .q-row+.q-row{border-top:1px solid var(--line)}
+  .q-l{font-weight:700;font-size:18px}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:48px;height:48px;border-radius:14px;background:var(--acc-l);color:var(--acc);font-size:28px;font-weight:800}
+  .stepper b{min-width:36px;text-align:center;font-size:26px}
+  .money{display:flex;align-items:center;gap:6px}
+  .money input{width:110px;font-size:24px;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:12px;text-align:right;background:#FFF8E1}
+  .money span{font-size:22px;font-weight:700}
+  .shop-row{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  .shop-row:last-child{border-bottom:0}
+  .shop-tick{flex:1;display:flex;align-items:center;gap:12px;padding:14px 0;text-align:left}
+  .shop-tick .box{width:34px;height:34px;flex:none;border-radius:10px;border:3px solid var(--acc);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:20px}
+  .shop-tick .se{font-size:26px}
+  .shop-tick .sn{font-weight:700;font-size:18px}
+  .shop-tick .sn small{display:block;font-weight:500;font-size:15px;color:var(--muted)}
+  .shop-row.done .box{background:var(--acc)}
+  .shop-row.done .sn{text-decoration:line-through;color:var(--muted)}
+  .shop-price{text-align:right;font-weight:800;font-size:18px;padding:10px 4px 10px 10px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .shop-price small{display:block;font-weight:600;font-size:13px;color:var(--acc);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -221,7 +241,7 @@ function shopCalc() {
   const rows = SHOP_ITEMS.map(([name, pp, unit, pack], i) => {
     const need = Math.round(pp * k * 100) / 100;
     const packs = pp === 0 ? 1 : Math.ceil(need / pack);
-    const price = +S.shop.prices[i] || 0;
+    const pv = S.shop.prices[i], price = (pv != null && pv !== '') ? +pv : SHOP_ITEMS[i][4];
     return { i, name, unit, need, packs, price, total: packs * price, done: S.shop.done.includes(i) };
   });
   const total = rows.reduce((a, r) => a + r.total, 0);
@@ -442,39 +462,61 @@ function addSpend() {
   openSheet(); draw();
 }
 
+const PACK = ['paquet 1 kg', 'paquet 1 kg', 'paquet 500 g', 'boîte', 'pot 500 g', 'sachet', 'boîte de 12', 'brique 1 L', 'sachet 200 g', 'sac 2,5 kg', 'sachet 1 kg', 'filet 1 kg', 'sachet 1 kg', 'baguette'];
+const SHOP_EMO = ['🍝', '🍚', '🫘', '🥫', '🍅', '🧂', '🥚', '🥛', '🧀', '🥔', '🥕', '🧅', '🥦', '🥖'];
 function shopView() {
-  const c = shopCalc();
-  const rows = c.rows.map((r) => `<div class="it ${r.done ? 'done' : ''}"><button class="check" data-t="${r.i}" aria-label="Acheté">${r.done ? '✓' : ''}</button>
-    <div class="t">${esc(r.name)}<small>${r.packs} × (${r.need ? r.need.toLocaleString('fr-FR') + ' ' + r.unit + ' au total' : '1 ' + r.unit})</small>${(S.shop.src || {})[r.i] ? `<small style="color:var(--acc)">✓ Prix réel : ${esc(S.shop.src[r.i])}</small>` : ''}</div>
-    <button class="x" data-real="${r.i}" aria-label="Chercher le vrai prix" style="font-size:18px">🔎</button>
-    <input class="price" type="text" inputmode="decimal" autocomplete="off" step="0.01" value="${fr((+r.price).toFixed(2))}" data-p="${r.i}" aria-label="Prix du paquet"></div>`).join('');
-  return `<h1 style="margin:6px 2px 4px">Courses petit budget</h1><p class="muted" style="margin:0 2px 14px">Ton budget, ton nombre de personnes : on fait le menu et la liste.</p>
-  <div class="card"><div class="row">
-    <div class="field"><label>Budget (€)</label><input id="sb" type="text" inputmode="decimal" autocomplete="off" value="${fr(S.shop.budget)}"></div>
-    <div class="field"><label>Personnes</label><input id="sp" type="number" inputmode="numeric" value="${S.shop.people}"></div>
-    <div class="field"><label>Jours</label><input id="sd" type="number" inputmode="numeric" value="${S.shop.days}"></div>
+  const c = shopCalc(), inCart = c.rows.length - c.todo.length;
+  const rows = c.rows.map((r) => `<div class="shop-row ${r.done ? 'done' : ''}">
+      <button class="shop-tick" data-t="${r.i}" aria-label="${r.done ? 'Enlever du caddie' : 'Mettre dans le caddie'}"><span class="box">${r.done ? '✓' : ''}</span><span class="se">${SHOP_EMO[r.i] || '🛒'}</span><span class="sn">${esc(r.name)}<small>${r.packs} × ${PACK[r.i] || r.unit}</small></span></button>
+      <button class="shop-price" data-edit="${r.i}" aria-label="Changer le prix">${eur(r.total)}${(S.shop.src || {})[r.i] ? '<small>prix réel</small>' : '<small>modifier</small>'}</button>
+    </div>`).join('');
+  return `<h1 style="margin:6px 2px 14px">Mes courses</h1>
+  <div class="card">
+    <div class="q-row"><div class="q-l">👥 On est combien ?</div>
+      <div class="stepper"><button id="pm" aria-label="Moins">−</button><b id="pv">${S.shop.people}</b><button id="pp" aria-label="Plus">+</button></div></div>
+    <div class="q-row"><div class="q-l">💶 Mon budget pour la semaine</div>
+      <div class="money"><input id="sb" type="text" inputmode="decimal" autocomplete="off" value="${fr(S.shop.budget)}"><span>€</span></div></div>
   </div>
-  <div class="alert ${c.left >= 0 ? 'ok' : ''}" style="margin-top:0">${c.left >= 0 ? '✅ Ça passe ! Total ' + eur(c.total) + ', il te reste ' + eur(c.left) : '❌ Total ' + eur(c.total) + ' : il manque ' + eur(-c.left) + '. Change une marque ou enlève un article.'}</div>
-  <p class="muted" style="margin-top:8px">Soit ${eur(c.total / Math.max(1, S.shop.people * S.shop.days))} par repas et par personne.</p></div>
-  <h2>Le menu (repas du soir)</h2><div class="card">${MENU.map((m) => `<div style="padding:6px 0">${m}</div>`).join('')}</div>
-  <h2>La liste · ${c.todo.length} à acheter</h2>
-  <div class="card list">${rows}</div>
-  <p class="muted" style="margin:10px 4px">Prix indicatifs de supermarché discount (cases jaunes) : mets ceux de ton magasin. Coche dans le magasin, l'accueil te rappelle ce qui manque.</p>
-  <button class="btn ghost" id="reset">Nouvelle liste (tout décocher)</button>`;
+  <div class="status ${c.left >= 0 ? 'good' : 'bad'}">${c.left >= 0
+    ? `✅ Ta liste coûte <b>${eur(c.total)}</b>. Ça rentre dans ton budget, il te reste ${eur(c.left)}.`
+    : `❌ Ta liste coûte <b>${eur(c.total)}</b>, il manque ${eur(-c.left)}. Enlève un article ou prends une marque moins chère.`}</div>
+  <h2 style="display:flex;justify-content:space-between;align-items:baseline">Ma liste <span class="muted" style="font-weight:600">${inCart} / ${c.rows.length} dans le caddie</span></h2>
+  <div class="howto">🛒 Au magasin : <b>touche un article</b> quand il est dans ton caddie.<br>💶 Pour changer un prix : <b>touche le prix</b>.</div>
+  <div class="card" style="padding:4px 12px">${rows}</div>
+  <details class="more"><summary>🍽️ Idées de repas pour la semaine</summary>${MENU.map((m) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)">${m}</div>`).join('')}<p class="muted" style="margin:10px 0 14px">La liste au-dessus contient tout ce qu'il faut pour ces repas.</p></details>
+  <button class="btn ghost" id="reset" style="margin-top:16px">🔄 Nouvelle liste (tout décocher)</button>`;
 }
 bind.shop = () => {
   const num = (v, d) => { const n = parseFloat(String(v).replace(',', '.')); return n > 0 ? n : d; };
-  $('sb').onchange = (e) => { S.shop.budget = num(e.target.value, 25); save(); render(); };
-  $('sp').onchange = (e) => { S.shop.people = Math.round(num(e.target.value, 1)); save(); render(); };
-  $('sd').onchange = (e) => { S.shop.days = Math.round(num(e.target.value, 7)); save(); render(); };
-  document.querySelectorAll('[data-p]').forEach((i) => { i.onchange = () => { S.shop.prices[+i.dataset.p] = num(i.value, 0); if (S.shop.src) delete S.shop.src[+i.dataset.p]; save(); render(); }; });
-  document.querySelectorAll('[data-real]').forEach((b) => { b.onclick = () => realPrice(+b.dataset.real); });
+  $('pm').onclick = () => { S.shop.people = Math.max(1, (+S.shop.people || 1) - 1); save(); render(); };
+  $('pp').onclick = () => { S.shop.people = Math.min(12, (+S.shop.people || 1) + 1); save(); render(); };
+  $('sb').onchange = (e) => { S.shop.budget = num(e.target.value, S.shop.budget || 25); save(); render(); };
   document.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => {
     const i = +b.dataset.t; S.shop.started = true;
     S.shop.done = S.shop.done.includes(i) ? S.shop.done.filter((x) => x !== i) : S.shop.done.concat(i); save(); render();
   }; });
+  document.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => editPrice(+b.dataset.edit); });
   $('reset').onclick = () => { S.shop.done = []; S.shop.started = true; save(); render(); toast('Nouvelle liste prête'); };
 };
+function editPrice(i) {
+  const c = shopCalc(), r = c.rows[i];
+  $('sheetIn').innerHTML = `<h1>${SHOP_EMO[i] || ''} ${esc(r.name)}</h1>
+    <p class="muted" style="margin-bottom:12px">Il en faut <b>${r.packs} × ${PACK[i] || r.unit}</b>. Combien coûte <b>1 × ${PACK[i] || r.unit}</b> dans ton magasin ?</p>
+    <div class="money" style="margin-bottom:14px"><input id="ep" class="big-in" type="text" inputmode="decimal" autocomplete="off" value="${fr((+r.price).toFixed(2))}"><span style="font-size:28px">€</span></div>
+    ${(S.shop.src || {})[i] ? `<p class="muted" style="margin:-4px 0 12px">✓ Prix réel : ${esc(S.shop.src[i])}</p>` : ''}
+    <button class="btn" id="epok" style="font-size:19px;padding:17px">✅ Valider ce prix</button>
+    <button class="btn ghost" id="epreal" style="margin-top:10px">🔎 Chercher le vrai prix en magasin</button>
+    <button class="btn ghost" id="epcancel" style="margin-top:10px;border-color:var(--line);color:var(--muted)">Annuler</button>`;
+  openSheet();
+  setTimeout(() => $('ep').select(), 50);
+  $('epok').onclick = () => {
+    const n = parseFloat(String($('ep').value).replace(',', '.'));
+    if (!(n >= 0)) return toast('Tape un prix (ex : 1,20)');
+    S.shop.prices[i] = n; if (S.shop.src) delete S.shop.src[i]; save(); closeSheet(); render(); toast('Prix changé ✓');
+  };
+  $('epreal').onclick = () => realPrice(i);
+  $('epcancel').onclick = closeSheet;
+}
 
 // ---------- real prices (Open Prices, open data from receipts and shelf photos) ----------
 const OP = 'https://prices.openfoodfacts.org/api/v1/';
@@ -699,7 +741,7 @@ const TIPS = {
   home: "<span class='h'>💡 Comment ça marche</span>À chaque achat, appuie sur le gros bouton noir <b>« J'ai dépensé de l'argent »</b>. Le chiffre vert te dit combien tu peux encore dépenser aujourd'hui.",
   more: "<span class='h'>💡 Plus</span>Touche une ligne pour l'ouvrir. Pour revenir, appuie sur <b>← Retour</b>.",
   spend: "<span class='h'>💡 Tes dépenses</span><ol><li>Appuie sur <b>+ Ajouter une dépense</b></li><li>Tape le montant (ex : 12,50)</li><li>Choisis la catégorie, puis <b>Enregistrer</b></li></ol>",
-  shop: "<span class='h'>💡 Faire tes courses</span><ol><li>Mets ton <b>budget</b>, le nombre de <b>personnes</b> et de <b>jours</b></li><li>Change les prix jaunes avec ceux de ton magasin si tu les connais</li><li>Au magasin, <b>coche</b> chaque article que tu prends</li></ol>",
+  shop: "<span class='h'>💡 Faire tes courses</span>1️⃣ Dis combien vous êtes et ton budget. 2️⃣ L'appli fait la liste et te dit si ça rentre. 3️⃣ Au magasin, touche chaque article quand il est dans ton caddie.",
   subs: "<span class='h'>💡 Tes abonnements</span><ol><li>Écris le nom (ex : Netflix) et le prix par mois</li><li>Appuie sur <b>Ajouter</b></li><li>Touche <b>Je garde</b> pour le passer en <b>À couper</b> et voir ce que tu économises</li></ol>",
   settings: "<span class='h'>💡 Réglages</span>Change tes revenus, ton jour de paie ou le budget de chaque catégorie : tout se recalcule tout seul.",
 };
