@@ -104,6 +104,7 @@
 </style>
 </head>
 <body>
+<div id="promo" style="background:#FFE14D;color:#111;text-align:center;font:700 15px/1.4 var(--sans);padding:10px 16px">🔥 Code <b>LANCEMENT</b> : −2 € pour les 10 premiers, jusqu'au mercredi 16 décembre · <a href="https://payhip.com/b/OaKQ4" style="color:#111">J'en profite</a></div>
 <div class="wrap">
   <header>
     <a class="logo" href="#">Budget <i>Malin</i></a>
@@ -117,7 +118,7 @@
       <p class="lead">La plupart des budgets te donnent un total pour le mois. Celui-ci te dit combien tu peux dépenser par jour jusqu'à ta prochaine paie. Tu notes tes dépenses, il fait le reste.</p>
       <div class="cta">
         <a class="btn" href="https://payhip.com/b/OaKQ4">Je le veux · 9,90 €</a>
-        <small>Prix de lancement jusqu'au 11 janvier (au lieu de 12,90 €) · paiement unique, sans abonnement</small>
+        <small>Prix de lancement jusqu'au 11 janvier (au lieu de 12,90 €) · paiement unique, sans abonnement · moins cher qu'un kebab, pour toute l'année</small>
       </div>
     </div>
     <div class="phone" aria-label="Aperçu de l'appli Budget Malin"><img src="app-home.png" alt="Écran d'accueil de l'appli : tu peux dépenser 26,22 € aujourd'hui"></div>
@@ -127,7 +128,7 @@
   <div class="wrap">
     <span class="kicker">Essaie, c'est gratuit</span>
     <h2>Fais le calcul avec ton vrai compte en banque.</h2>
-    <p class="sub">C'est exactement ce que fait l'onglet « Ma situation », en version mini. Le tableau, lui, le fait tout seul chaque jour, avec tes vraies dépenses.</p>
+    <p class="sub">C'est le calcul de l'écran d'accueil de l'appli, en version mini. L'appli, elle, le refait toute seule à chaque dépense.</p>
     <div class="calc">
       <form id="calc" onsubmit="return false">
         <label class="field"><span>Il te reste sur ton compte (en €)</span><input id="reste" type="number" inputmode="decimal" min="0" step="0.01" value="320"></label>
@@ -137,7 +138,8 @@
         <div class="l">Tu peux dépenser</div>
         <div class="big" id="parjour">—</div>
         <div class="n" id="jours">par jour</div>
-        <p class="hint">Le tableau va plus loin : il enlève d'abord ce qui est prévu (loyer, factures, épargne) et te prévient catégorie par catégorie quand tu dépasses.</p>
+        <p class="hint">L'appli va plus loin : elle enlève d'abord ce qui est prévu (loyer, factures, abonnements) et te prévient avant une dépense si tu dépasses.</p>
+        <div class="cta" style="margin-top:16px"><a class="btn" href="https://payhip.com/b/OaKQ4">Avoir ce chiffre chaque jour · 9,90 €</a></div>
       </div>
     </div>
   </div>
@@ -203,8 +205,8 @@
     <div style="margin-top:28px;max-width:760px">
       <details><summary>C'est une vraie appli ?</summary><p>C'est une appli web : tu l'ouvres avec le lien, puis tu l'ajoutes à ton écran d'accueil. Elle a son icône, s'ouvre en plein écran et marche même sans internet. Pas besoin de l'App Store.</p></details>
       <details><summary>Ça marche sur iPhone et Android ?</summary><p>Oui, avec Safari sur iPhone et Chrome sur Android. Le guide reçu après l'achat explique l'installation pas à pas.</p></details>
-      <details><summary>Il faut payer tous les mois ?</summary><p>Non. Tu paies 9,90 € une fois et le fichier est à toi, pour tous les mois et toutes les années que tu veux.</p></details>
-      <details><summary>Et si je suis nul en maths ?</summary><p>Tu n'as rien à calculer. Tu écris des montants dans les cases jaunes, les formules font tout le reste.</p></details>
+      <details><summary>Il faut payer tous les mois ?</summary><p>Non. Tu paies 9,90 € une fois (TVA comprise) et l'appli est à toi, pour tous les mois et toutes les années que tu veux.</p></details>
+      <details><summary>Et si je suis nul en maths ?</summary><p>Tu n'as rien à calculer. Tu tapes le montant de ta dépense, l'appli fait tout le reste et te dit combien il te reste par jour.</p></details>
       <details><summary>Mes données partent quelque part ?</summary><p>Non. Tes chiffres restent sur ton téléphone : pas de compte, pas de banque à connecter. Seule la recherche de prix réels interroge une base de prix publique, sans tes données.</p></details>
     </div>
   </div>
@@ -235,6 +237,7 @@
     document.getElementById('jours').textContent = 'par jour, pendant ' + days + (days > 1 ? ' jours' : ' jour') + ', jusqu\'à ta paie du ' + next.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   }
   reste.addEventListener('input', calc); paie.addEventListener('input', calc); calc();
+  if (Date.now() > new Date('2026-12-16T23:30:00+01:00').getTime()) { const p=document.getElementById('promo'); if (p) p.remove(); }
 </script>
 </body>
 </html>
